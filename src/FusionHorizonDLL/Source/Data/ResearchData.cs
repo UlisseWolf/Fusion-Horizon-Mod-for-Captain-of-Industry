@@ -1,6 +1,7 @@
 using System.Linq;
 using Mafi;
 using Mafi.Base;
+using Mafi.Core.Entities.Static;
 using Mafi.Core.Entities.Static.Layout;
 using Mafi.Core.Factory.Machines;
 using Mafi.Core.Factory.Recipes;
@@ -22,7 +23,8 @@ namespace FusionHorizon.Data;
 /// Game member used: <c>ResearchNodeProto.AddParent</c>, public, which adds a prerequisite to a node
 /// that already exists. It only asks that the prototype database is not initialized yet, which the
 /// game does after every mod has registered its data.
-/// Confidence: verified (the registered prototypes were compared with version 0.3.0, game 0.8.9).
+/// Confidence: verified (the registered prototypes were compared with version 0.3.0, game 0.8.9, with a
+/// placeholder for the Recipes++ node).
 /// </summary>
 internal class ResearchData : IModData {
 
@@ -167,7 +169,7 @@ internal class ResearchData : IModData {
 
 	private static void add(ProtoRegistrator registrator, ResearchSpec spec) {
 		ProtosDb db = registrator.PrototypesDb;
-		string feature = $"part of research {spec.Id.Value}";
+		string feature = $"a requirement of research {spec.Id.Value}";
 		ResearchNodeProtoBuilder.State node = registrator.ResearchNodeProtoBuilder
 			.Start(spec.Name, spec.Id, spec.CostMonths)
 			.Description(spec.Description)
@@ -178,19 +180,20 @@ internal class ResearchData : IModData {
 				node.AddParents(parent);
 			}
 		}
+		// What is missing below was already reported in the log when it was skipped.
 		if (db.Exists<ProductProto>(spec.Icon)) {
 			node.AddProductIcon(spec.Icon);
 		}
-		foreach (ProductProto.ID product in spec.Products.Where(id => db.TryFind<ProductProto>(id, feature, out _))) {
+		foreach (ProductProto.ID product in spec.Products.Where(id => db.Exists<ProductProto>(id))) {
 			node.AddProductToUnlock(product);
 		}
-		foreach (RecipeProto.ID recipe in spec.Recipes.Where(id => db.TryFind<RecipeProto>(id, feature, out _))) {
+		foreach (RecipeProto.ID recipe in spec.Recipes.Where(id => db.Exists<RecipeProto>(id))) {
 			node.AddRecipeToUnlock(recipe);
 		}
-		foreach (MachineProto.ID machine in spec.Machines.Where(id => db.TryFind<MachineProto>(id, feature, out _))) {
+		foreach (MachineProto.ID machine in spec.Machines.Where(id => db.Exists<MachineProto>(id))) {
 			node.AddMachineToUnlock(machine);
 		}
-		foreach (var reactor in spec.Reactors.Where(id => db.TryFind<LayoutEntityProto>(id, feature, out _))) {
+		foreach (StaticEntityProto.ID reactor in spec.Reactors.Where(id => db.Exists<LayoutEntityProto>(id))) {
 			node.AddLayoutEntityToUnlock(reactor);
 		}
 		node.BuildAndAdd();

@@ -15,7 +15,10 @@ namespace FusionHorizon.Data;
 /// </summary>
 internal static class ProtoLookup {
 
-	/// <summary>True when the prototype exists with the expected type. Logs nothing.</summary>
+	/// <summary>
+	/// True when the prototype exists with the expected type. Logs nothing when the ID is absent; the game
+	/// itself logs a warning when the ID belongs to another type.
+	/// </summary>
 	public static bool Exists<T>(this ProtosDb db, Proto.ID id) where T : Proto => db.TryGetProto<T>(id, out _);
 
 	/// <summary>Finds a prototype, or logs one warning naming what is skipped and returns false.</summary>

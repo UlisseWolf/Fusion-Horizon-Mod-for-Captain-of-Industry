@@ -242,7 +242,7 @@ For data, fidelity means **every value is right and has a reason**.
   other name (for example `pt.json`) is never loaded.
 - **When an English text changes, every language is updated in the same PR.**
   `.github/scripts/check_translations.py` (run by `Tests`) fails while a
-  language misses an ID or a placeholder.
+  language misses an ID or a placeholder; it cannot see that a text is outdated.
   Machine translations are allowed: keep the same numbers and placeholders
   (`{0}`, `{1}`) and the same meaning, and say in the README which languages are
   machine translated so native speakers can correct them.
@@ -358,8 +358,12 @@ when a gap is closed. Several need a decision from your human first.
   the vanilla machines they are based on have them. Setting them changes the
   balance of existing saves: ask your human for the values.
 - **CANDU II needs no research.** `Candu_Reactor_T2_Build` is in no research node, and
-  the game locks at the start only what the research tree unlocks, so it can be built
-  from the start of a new game. Your human decides which node unlocks it.
+  the game leaves unlocked at the start what no research unlocks
+  (`UnlockedProtosDb.filterInitialLockedProtos`), so it can be built from the start of
+  a new game. Your human decides which node unlocks it.
+- **Slow helium venting.** `Helium_discharged_T2` vents 30 helium in 30 s on the large
+  smoke stack, the same as on the small one, while vanilla gases there run at 300 in
+  20 s. Your human decides whether to raise it.
 - **DUPIC text and value disagree.** The research text says DUPIC Rods burn out
   faster than CANDU rods, but a DUPIC Rod lasts 80 s and a CANDU Rod 60 s. Your
   human decides which one is right.

@@ -55,7 +55,7 @@ By default the project builds straight into your local Mods folder (`%APPDATA%\C
 ```
 ├── AGENTS.md                 — rules for coding agents and contributors
 ├── CHANGELOG.md
-├── docs/                     — every value with its source, and the game code the mod relies on
+├── docs/                     — every value, its source where known, and the game code the mod relies on
 ├── src/
 │   └── FusionHorizonDLL/     — active C# DLL mod (this is what you build/ship)
 │       ├── Source/
@@ -86,7 +86,7 @@ Translation files live under `src/FusionHorizonDLL/Translations/<lang>.json` and
 
 After 0.3.0, three descriptions were corrected by machine in the older languages too (see the [changelog](CHANGELOG.md)). Corrections from native speakers are welcome: edit `Translations/<lang>.json`.
 
-Pull requests follow [AGENTS.md](AGENTS.md); [docs/](docs/README.md) lists every value and its source.
+Pull requests follow [AGENTS.md](AGENTS.md); [docs/](docs/README.md) lists every value, with its source where it is known.
 
 ## License
 

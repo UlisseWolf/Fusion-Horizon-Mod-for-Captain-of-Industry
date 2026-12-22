@@ -80,7 +80,7 @@
   ["Recipe_plasma_module_assembly__desc", "Tanca plasma refinat dins d'un cartutx de vidre segellat i produeix un mòdul de plasma estable i transportable, llest per alimentar equips mèdics avançats."],
   ["Recipe_medical_supplies_4_assembly__desc", "Combina isòtops industrials per a la medicina nuclear amb mòduls de plasma per a equips avançats, i converteix els subministraments mèdics III en el nivell més avançat d'atenció mèdica."],
   ["Research_Isotope_Separation__name", "Separació d'isòtops"],
-  ["Research_Isotope_Separation__desc", "Separa dels productes de fissió metalls del grup del platí i fonts segellades de Cs-137/Sr-90, i dona isòtops industrials estables i reutilitzables. La major part del material queda com a productes de fissió empobrits, que encara necessiten emmagatzematge de residus radioactius, però durant menys temps que els productes de fissió no tractats."],
+  ["Research_Isotope_Separation__desc", "Separa dels productes de fissió metalls del grup del platí i fonts segellades de Cs-137/Sr-90, i dona isòtops industrials estables i reutilitzables. La major part del material queda com a productes de fissió empobrits, que encara necessiten emmagatzematge de residus radioactius, però durant una mica menys de temps que els productes de fissió no tractats."],
   ["Research_Medical_Supplies_4__name", "Subministraments mèdics IV"],
   ["Research_Medical_Supplies_4__desc", "Combina isòtops industrials per a la medicina nuclear amb mòduls de plasma per a equips mèdics avançats i desbloqueja els subministraments mèdics IV, el nivell més avançat d'assistència sanitària, que es proporciona directament a les clíniques."],
   ["Research_Organic_Pesticide__name", "Pesticides orgànics"],

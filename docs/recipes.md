@@ -31,7 +31,7 @@ game log; a missing machine only drops out of the list of machines
 |---|---|---|---|---|---|
 | `Recipe_isotope_separation` | 20 Fission product | 2 Industrial Isotopes, 18 Depleted Fission Products | Nuclear reprocessing plant 60 s | Isotope Separation | Design: 10 % of the mass, because little of real fission products can be separated |
 | `Recipe_plasma_module_assembly` | 4 Plasma, 2 Glass | 4 Plasma Module | Chemical plant II 20 s | Medical Supplies IV | No recorded reason |
-| `Recipe_medical_supplies_4_assembly` | 8 Medical Supplies III, 2 Plasma Module, 2 Industrial Isotopes | 8 Medical Supplies IV | Assembly III 20 s; Assembly IV 10 s; Assembly V 10 s ×2 | Medical Supplies IV | Machines and the 8 in, 8 out ratio: vanilla `MedicalSupplies3Assembly`; other quantities and times: no recorded reason |
+| `Recipe_medical_supplies_4_assembly` | 8 Medical Supplies III, 2 Plasma Module, 2 Industrial Isotopes | 8 Medical Supplies IV | Assembly III 20 s; Assembly IV 10 s; Assembly V 10 s ×2 | Medical Supplies IV | Machines, times and the 8 in, 8 out ratio: vanilla `MedicalSupplies3Assembly`. Plasma Module and isotope quantities: no recorded reason |
 
 ## Fuel, steam and plasma of the fusion reactor
 
@@ -48,8 +48,8 @@ game log; a missing machine only drops out of the list of machines
 
 | Recipe ID | Inputs | Outputs | Machines and time | Unlocked by | Source |
 |---|---|---|---|---|---|
-| `Recipe_plasma_trash` | 2 Plasma, 48 Waste, 6 Water | 12 Slag, 6 Steam (super), 12 Fuel gas | Incineration Plant II 20 s | Its machine (see the note) | No recorded reason |
-| `Recipe_plasma_trash_compact` | 2 Plasma, 16 Waste pressed, 6 Water | 12 Slag, 6 Steam (super), 12 Fuel gas | Incineration Plant II 20 s | Its machine (see the note) | No recorded reason |
+| `Recipe_plasma_trash` | 2 Plasma, 48 Waste, 6 Water | 12 Slag, 6 Steam (super), 12 Fuel gas | Incineration Plant II 20 s | Its machine (see the note) | Vanilla `IncinerationOfWaste`: waste, water, steam quantity, 2 units of fuel, time. Plasma as fuel, steam grade, slag and fuel gas: no recorded reason |
+| `Recipe_plasma_trash_compact` | 2 Plasma, 16 Waste pressed, 6 Water | 12 Slag, 6 Steam (super), 12 Fuel gas | Incineration Plant II 20 s | Its machine (see the note) | Vanilla `IncinerationOfWastePressed`: as above |
 
 ## Lets the player get rid of excess helium: a recipe with no output, on the vanilla smoke stacks
 
@@ -65,6 +65,6 @@ game log; a missing machine only drops out of the list of machines
 | `Recipe_Bioethanol` | 8 Sugar, 8 Carbon dioxide, 8 Water | 12 Ethanol, 12 Waste water | Fermentation tank 30 s | Organic Pesticides | No recorded reason |
 | `Recipe_Organic_pesticide` | 4 Ethanol, 4 Biomass | 8 Pesticide (Recipes++) | Bio Processor (Recipes++) 30 s | Organic Pesticides | No recorded reason |
 
-**Note.** The two Incineration Plant II recipes are in no research node. The game locks at the
-start only what the research tree unlocks (`ResearchManager.LockProtosFromResearchTree`), so
-they are always unlocked and usable as soon as the machine can be built.
+**Note.** The two Incineration Plant II recipes are in no research node. The game leaves
+unlocked at the start what no research unlocks (`UnlockedProtosDb.filterInitialLockedProtos`),
+so they are always unlocked and usable as soon as the machine can be built.

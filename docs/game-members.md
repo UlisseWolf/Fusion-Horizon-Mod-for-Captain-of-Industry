@@ -13,4 +13,9 @@ The mod uses only public members: no Harmony patch and no reflection.
 
 "Verified" means that a throwaway program registered the base game's prototypes and then the
 mod's with the real assemblies (Mafi 0.8.9), and compared them field by field with those of
-version 0.3.0. It does not replace a test in the game.
+version 0.3.0. It does not replace a test in the game, and it loaded no save.
+
+Recipes++ and WorldGen++ were not part of that comparison: the four prototypes in
+`ModIDs.External` were placeholders with the same IDs, made for the test. How
+`Recipe_tritium`, `Recipe_Organic_pesticide` and the Organic Pesticides research work with
+the real ones is unchanged from 0.3.0, but was not verified.

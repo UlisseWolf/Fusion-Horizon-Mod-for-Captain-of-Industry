@@ -71,7 +71,7 @@
   ["Product_industrial_isotopes__name", "Industrielle isotoper"],
   ["Product_industrial_isotopes__desc", "En raffinert blanding av platinametaller fra fisjon (rutenium, rhodium, palladium) og lukkede strålekilder (cesium-137, strontium-90), skilt ut fra fisjonsprodukter. Stabil og trygg å lagre og transportere, i motsetning til kortlivede medisinske isotoper som technetium-99m. Brukes til å lage avanserte medisinske forsyninger."],
   ["Product_depleted_fission_products__name", "Utarmede fisjonsprodukter"],
-  ["Product_depleted_fission_products__desc", "Restblandingen som er igjen når industrielle isotoper er skilt ut fra fisjonsprodukter. Uten cesium-137 og strontium-90, isotopene som dominerer aktiviteten i et menneskelig tidsperspektiv, kan den deponeres trygt noe tidligere enn ubehandlede fisjonsprodukter, men den må ligge i et lager for radioaktivt avfall til den er nedbrutt."],
+  ["Product_depleted_fission_products__desc", "Restblandingen som er igjen når industrielle isotoper er skilt ut fra fisjonsprodukter. Uten cesium-137 og strontium-90, isotopene som dominerer aktiviteten i et menneskelig tidsperspektiv, kan den deponeres trygt noe tidligere enn ubehandlede fisjonsprodukter, men den må ligge i et lager for radioaktivt avfall til den er henfalt."],
   ["Product_plasma_module__name", "Plasmamodul"],
   ["Product_plasma_module__desc", "En forseglet glasspatron med raffinert plasma, bygd for å drive avansert medisinsk utstyr som plasmaskalpeller og steriliseringssystemer, som bruker slike forseglede moduler i stedet for rått plasma direkte."],
   ["Product_medical_supplies_4__name", "Medisinske forsyninger IV"],

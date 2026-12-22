@@ -9,9 +9,11 @@
   is translated with the placeholders of its English text, and Loc.StrN has N
   placeholders; no file keeps such an ID that the code no longer uses.
 
-Limits: prototype names and descriptions (<id>__name, <id>__desc) are built by
-the game from the prototype ID, so they are only checked to be present in every
-language, not against the code; Loc.Str IDs must be written as a plain string
+- No text is empty.
+- Every prototype in Source/ModIDs.*.cs has its <id>__name and <id>__desc; a
+  recipe only its <id>__desc, and only if its RecipeSpec has a description.
+
+Limits: the check cannot see that an English text changed; Loc.Str IDs must be written as a plain string
 literal followed by the English text as a plain literal.
 
 Run from the repository root: python3 .github/scripts/check_translations.py
@@ -68,6 +70,23 @@ def code_strings(root: pathlib.Path, errors: list) -> dict:
     return strings
 
 
+PROTO_ID = re.compile(r'(\w+)\s*=\s*new\("([^"]+)"\)')
+RECIPE_WITH_TEXT = re.compile(r"new RecipeSpec\(ModIDs\.Recipes\.(\w+),")
+
+
+def prototype_strings(root: pathlib.Path) -> set:
+    """String IDs the game builds for this mod's own prototypes."""
+    recipes_with_text = set(RECIPE_WITH_TEXT.findall((root / "Source/Data/RecipesData.cs").read_text(encoding="utf-8-sig")))
+    strings = set()
+    for kind in ("Machines", "Products", "Research", "Recipes"):
+        for name, proto_id in PROTO_ID.findall((root / f"Source/ModIDs.{kind}.cs").read_text(encoding="utf-8-sig")):
+            if kind != "Recipes":
+                strings |= {f"{proto_id}__name", f"{proto_id}__desc"}
+            elif name in recipes_with_text:
+                strings.add(f"{proto_id}__desc")
+    return strings
+
+
 def main() -> int:
     root = pathlib.Path.cwd() / MOD_DIR
     errors = []
@@ -81,10 +100,13 @@ def main() -> int:
     loaded = {lang: load(path, errors) for lang, path in files.items() if lang in GAME_LANGUAGES}
     tables = {lang: t for lang, t in loaded.items() if t is not None}
     all_ids = set().union(*tables.values()) if tables else set()
+    all_ids |= prototype_strings(root)
 
     for lang, table in sorted(tables.items()):
         for missing in sorted(all_ids - set(table)):
             errors.append(f"Translations/{lang}.json: missing {missing}.")
+        for empty in sorted(i for i, text in table.items() if not text.strip()):
+            errors.append(f"Translations/{lang}.json: {empty} is empty.")
 
     for string_id in sorted(all_ids):
         found = {lang: sorted(PLACEHOLDER.findall(t[string_id])) for lang, t in tables.items() if string_id in t}

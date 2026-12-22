@@ -19,7 +19,8 @@ namespace FusionHorizon.Data;
 ///
 /// A recipe that needs a prototype the game no longer has is skipped with a warning, by the rules in
 /// <see cref="RecipeAvailability"/>.
-/// Confidence: verified (the registered prototypes were compared with version 0.3.0, game 0.8.9).
+/// Confidence: verified (the registered prototypes were compared with version 0.3.0, game 0.8.9, with
+/// placeholders for the prototypes in <c>ModIDs.External</c>).
 /// </summary>
 internal class RecipesData : IModData {
 
