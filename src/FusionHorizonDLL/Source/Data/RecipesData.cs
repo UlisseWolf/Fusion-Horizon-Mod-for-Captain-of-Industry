@@ -215,11 +215,15 @@ internal class RecipesData : IModData {
 		});
 	}
 
-	/// <summary>Lets the player get rid of excess helium: a recipe with no output, on the vanilla smoke stacks.</summary>
+	/// <summary>
+	/// Lets the player get rid of excess helium: a recipe with no output, on the vanilla smoke stacks. The
+	/// rates are those of the vanilla gases there: 20 every 20 s on the small one, 15 times as much on
+	/// the large one.
+	/// </summary>
 	private static void registerHeliumVenting(ProtoRegistrator registrator) {
 		add(registrator, new RecipeSpec(ModIDs.Recipes.HeliumDischargedT2) {
 			Inputs = { { ModIDs.Products.Helium, 30 } },
-			Machines = { { Ids.Machines.SmokeStackLarge, 30 } },
+			Machines = { { Ids.Machines.SmokeStackLarge, 30, 15 } },
 		});
 
 		add(registrator, new RecipeSpec(ModIDs.Recipes.HeliumDischargedT1) {

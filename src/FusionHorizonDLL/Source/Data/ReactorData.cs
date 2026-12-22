@@ -104,7 +104,7 @@ internal class ReactorData : IModData {
 		return tryAddCandu(
 			registrator, ModIDs.Machines.CanduReactorT2, "CANDU Nuclear Reactor II",
 			"An advanced thermal CANDU reactor with higher energy efficiency, capable of using MOX " +
-			"fuel and automatically adjusting its power level (if rated power is available). At " +
+			"fuel and automatically adjusting its power level (if computing is available). At " +
 			"maximum power, this plant can generate up to 120 MW of electricity.",
 			ReactorLayouts.ParseCanduT2(registrator),
 			Costs.Buildings.NuclearReactorT2.MapToEntityCosts(registrator),
@@ -129,7 +129,7 @@ internal class ReactorData : IModData {
 		return tryAddCandu(
 			registrator, ModIDs.Machines.CanduReactorT3, "CANDU Nuclear Reactor III",
 			"A further-refined thermal CANDU reactor, more powerful than CANDU II, capable of using " +
-			"MOX fuel and automatically adjusting its power level (if rated power is available). Its " +
+			"MOX fuel and automatically adjusting its power level (if computing is available). Its " +
 			"more energetic core enriches its entire water circuit with dissolved tritium, so all " +
 			"three coolant/steam outlets exit as tritium-rich high-pressure heavy water instead of " +
 			"the regular kind, requiring a Tritium Separator to recover both substances. At maximum " +

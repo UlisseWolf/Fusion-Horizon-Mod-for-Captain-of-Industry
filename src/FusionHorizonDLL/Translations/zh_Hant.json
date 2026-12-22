@@ -64,7 +64,7 @@
   ["Product_dupic_rod__desc", "透過OREOX工藝直接用輕水爐用過燃料製造的燃料棒：反覆進行氧化和還原，將用過燃料機械粉碎並重新燒結成新芯塊，全程不以化學方式分離鈽。其分裂能力仍足以用於以重水緩速的CANDU反應爐，但精煉程度不如專用的CANDU燃料棒或MOX燃料棒。只能用於CANDU II和CANDU III反應爐。"],
   ["Recipe_dupic_rod_reprocessing__desc", "OREOX工藝（反覆氧化和還原）將輕水爐用過燃料機械粉碎並重新燒結成新的DUPIC燃料棒，全程不以化學方式分離鈽。"],
   ["Research_Dupic_Rod__name", "DUPIC燃料再處理"],
-  ["Research_Dupic_Rod__desc", "DUPIC（在CANDU中直接使用PWR用過燃料）利用現有的核燃料再處理廠，以機械方式將用過燃料加工成新燃料棒，不以化學方式分離鈽。DUPIC燃料棒比CANDU燃料棒或MOX燃料棒消耗更快，但能讓CANDU II和CANDU III反應爐直接使用經再處理的用過燃料。燃燒後的DUPIC燃料棒會變成DUPIC用過燃料，其劣化程度過高，無法再次用OREOX回收，而是用於快中子滋生反應爐的滋生包層。"],
+  ["Research_Dupic_Rod__desc", "DUPIC（在CANDU中直接使用PWR用過燃料）利用現有的核燃料再處理廠，以機械方式將用過燃料加工成新燃料棒，不以化學方式分離鈽。DUPIC燃料棒比CANDU燃料棒耐用，但比MOX燃料棒消耗更快，並能讓CANDU II和CANDU III反應爐直接使用經再處理的用過燃料。燃燒後的DUPIC燃料棒會變成DUPIC用過燃料，其劣化程度過高，無法再次用OREOX回收，而是用於快中子滋生反應爐的滋生包層。"],
   ["Product_dupic_spent_fuel__name", "DUPIC用過燃料"],
   ["Product_dupic_spent_fuel__desc", "在CANDU II或III反應爐中燃燒過的DUPIC燃料棒產生的用過燃料。由於在製成DUPIC燃料棒之前已在輕水爐中受過輻照，其同位素成分劣化過度，簡單的機械OREOX工藝無法再次回收，也就不能再製成DUPIC燃料棒。但它仍可像普通用過燃料或MOX用過燃料一樣，加工成快中子滋生反應爐滋生包層所用的包層燃料。"],
   ["Recipe_dupic_spent_fuel_to_blanket__desc", "將同位素劣化過度、無法再用OREOX回收的DUPIC用過燃料玻璃固化，像普通用過燃料或MOX用過燃料一樣，製成快中子滋生反應爐滋生包層所用的包層燃料。"],
@@ -84,5 +84,7 @@
   ["Research_Medical_Supplies_4__name", "醫療用品 IV"],
   ["Research_Medical_Supplies_4__desc", "將用於核子醫學的工業同位素與用於先進醫療裝置的電漿模組相結合，解鎖醫療用品 IV——直接供應給診所的最先進醫療水平。"],
   ["Research_Organic_Pesticide__name", "有機農藥"],
-  ["Research_Organic_Pesticide__desc", "有機農藥是由植物、微生物或礦物來源的天然成分製成的害蟲防治產品。它們雖然是化合物，但來自天然來源，在環境中通常比合成農藥分解得更快，因此一般殘留更少，對生態系統和人體健康的危害也更小。"]
+  ["Research_Organic_Pesticide__desc", "有機農藥是由植物、微生物或礦物來源的天然成分製成的害蟲防治產品。它們雖然是化合物，但來自天然來源，在環境中通常比合成農藥分解得更快，因此一般殘留更少，對生態系統和人體健康的危害也更小。"],
+  ["Research_Candu_Reactor_2__name", "CANDU核反應爐 II"],
+  ["Research_Candu_Reactor_2__desc", "先進的CANDU反應爐，比第一代更強大。它還能燃燒MOX燃料棒和DUPIC燃料棒，並在有可用算力時自動調節功率水平。"]
 ]

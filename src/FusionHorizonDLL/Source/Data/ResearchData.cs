@@ -44,13 +44,24 @@ internal class ResearchData : IModData {
 			Reactors = { ModIDs.Machines.CanduReactorT1 },
 		});
 
+		// Same cost as vanilla Nuclear reactor II, on which CANDU II is based.
+		add(registrator, new ResearchSpec(ModIDs.Research.CanduReactor2, "Nuclear Reactor CANDU II",
+				"An advanced CANDU reactor, more powerful than the first one. It can also burn MOX rods and " +
+				"DUPIC Rods, and it adjusts its power level automatically if computing is available.") {
+			CostMonths = 192,
+			GridPosition = new Vector2i(140, 34),
+			Icon = ModIDs.Products.CanduRod,
+			Parents = { ModIDs.Research.CanduReactor, Ids.Research.NuclearReactor2 },
+			Reactors = { ModIDs.Machines.CanduReactorT2 },
+		});
+
 		add(registrator, new ResearchSpec(ModIDs.Research.DupicRod, "DUPIC Fuel Reprocessing",
-				"DUPIC (Direct Use of spent PWR fuel In CANDU) mechanically reprocesses vanilla Spent " +
-				"Fuel into new fuel rods without ever chemically separating out plutonium, using the " +
-				"existing Nuclear Reprocessing Plant. DUPIC Rods burn out faster than dedicated CANDU or " +
-				"MOX rods, but let CANDU II and CANDU III reactors run directly on reprocessed Spent " +
-				"Fuel. Burning a DUPIC Rod yields DUPIC Spent Fuel, which is too degraded for further " +
-				"OREOX recycling and instead feeds a Fast Breeder Reactor's breeding blanket.") {
+				"DUPIC (Direct Use of spent PWR fuel In CANDU) mechanically reprocesses vanilla Spent Fuel " +
+				"into new fuel rods without ever chemically separating out plutonium, using the existing " +
+				"Nuclear Reprocessing Plant. DUPIC Rods last longer than CANDU rods but burn out faster " +
+				"than MOX rods, and they let CANDU II and CANDU III reactors run directly on reprocessed " +
+				"Spent Fuel. Burning a DUPIC Rod yields DUPIC Spent Fuel, which is too degraded for " +
+				"further OREOX recycling and instead feeds a Fast Breeder Reactor's breeding blanket.") {
 			CostMonths = 280,
 			GridPosition = new Vector2i(150, 31),
 			Icon = ModIDs.Products.DupicRod,

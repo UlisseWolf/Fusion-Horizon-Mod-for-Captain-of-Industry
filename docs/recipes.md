@@ -2,7 +2,7 @@
 
 Quantities are per cycle. "Unlocked by" is the research node that gives the recipe.
 See [README.md](README.md) for what the *Source* column means. All values are the
-ones of version 0.3.0. Defined in `Source/Data/RecipesData.cs`.
+ones of version 0.3.0, except helium venting on the large smoke stack. Defined in `Source/Data/RecipesData.cs`.
 
 A recipe that needs a product the game no longer has is skipped with a warning in the
 game log; a missing machine only drops out of the list of machines
@@ -55,8 +55,8 @@ game log; a missing machine only drops out of the list of machines
 
 | Recipe ID | Inputs | Outputs | Machines and time | Unlocked by | Source |
 |---|---|---|---|---|---|
-| `Helium_discharged_T2` | 30 Helium | nothing | Smoke stack (large) 30 s | Fusion Nuclear Reactor | No recorded reason |
-| `Helium_discharged_T1` | 30 Helium | nothing | Smoke stack 30 s | Fusion Nuclear Reactor | No recorded reason |
+| `Helium_discharged_T2` | 30 Helium | nothing | Smoke stack (large) 30 s ×15 | Fusion Nuclear Reactor | Vanilla gases there: 300 in 20 s; up to 0.3.0 it was ×1 |
+| `Helium_discharged_T1` | 30 Helium | nothing | Smoke stack 30 s | Fusion Nuclear Reactor | Vanilla gases there: 20 in 20 s |
 
 ## Unlocked by the "Organic Pesticides" research
 
