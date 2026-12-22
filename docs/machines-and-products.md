@@ -2,14 +2,14 @@
 
 ## Machines
 
-| Machine | ID | Layout and model | Source |
-|---|---|---|---|
-| Heat Exchanger | `Heat_exchanger_candu` | Thermal desalinator | Vanilla |
-| Incineration Plant II | `Incineration_plant_T2` | Incineration plant, plus the loose output Z for slag | Vanilla; port Z: Design |
-| Tritium Separator | `Tritium_separator` | Electrolyzer II, until it has its own model | Vanilla |
+| Machine | ID | Layout and model | Build cost | Workers | Maintenance per month | Electricity | Source |
+|---|---|---|---|---|---|---|---|
+| Heat Exchanger | `Heat_exchanger_candu` | Thermal desalinator | 30 Construction parts III, 30 Steel | 4 | 2 (Maintenance I) | 400 kW | Vanilla: Thermal desalinator |
+| Incineration Plant II | `Incineration_plant_T2` | Incineration plant, plus the loose output Z for slag | 180 Construction parts III | 16 | 8 (Maintenance I) | 500 kW | Vanilla: Incineration plant; port Z: Design |
+| Tritium Separator | `Tritium_separator` | Electrolyzer II, until it has its own model | 60 Construction parts IV | 3 | 2 (Maintenance II) | 1100 kW | Vanilla: Electrolyzer II |
 
-None has a construction cost, workers, maintenance or electricity use, unlike the vanilla
-machines they are based on: an open point in AGENTS.md section 10.
+Up to 0.3.0 all three were free to build and run. In older saves the ones already built start to
+need workers, maintenance and electricity.
 
 Port Z is written in the machine's layout as `v~Z`, in the last row. Up to 0.3.0 it was
 added by reflection after the machine was built. The game numbers ports in reading order, so

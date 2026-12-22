@@ -351,30 +351,10 @@ type: it may already be used, patched or documented.
 
 These rules were adopted after version 0.3.0. The gaps left are listed here so you
 know what to expect; each is closed by its own pull request. Remove the line here
-when a gap is closed. Several need a decision from your human first.
+when a gap is closed.
 
-- **Three machines are free.** Heat Exchanger, Incineration Plant II and Tritium
-  Separator have no construction cost, workers, maintenance or electricity, while
-  the vanilla machines they are based on have them. Setting them changes the
-  balance of existing saves: ask your human for the values.
-- **CANDU II needs no research.** `Candu_Reactor_T2_Build` is in no research node, and
-  the game leaves unlocked at the start what no research unlocks
-  (`UnlockedProtosDb.filterInitialLockedProtos`), so it can be built from the start of
-  a new game. Your human decides which node unlocks it.
-- **Slow helium venting.** `Helium_discharged_T2` vents 30 helium in 30 s on the large
-  smoke stack, the same as on the small one, while vanilla gases there run at 300 in
-  20 s. Your human decides whether to raise it.
-- **DUPIC text and value disagree.** The research text says DUPIC Rods burn out
-  faster than CANDU rods, but a DUPIC Rod lasts 80 s and a CANDU Rod 60 s. Your
-  human decides which one is right.
-- **CANDU II and III texts say "rated power".** Their automatic power level needs
-  computing, as in vanilla ("if computing is provided"). The machine translations
-  added after 0.3.0 already say computing; English and the six older languages do
-  not.
 - **Values without a recorded reason** are marked so in `docs/`. They are not known
   to be wrong.
-- **`can_remove_from_saved_game: true`** in `manifest.json` was never verified: a
-  save that contains this mod's buildings and products may not load without it.
 - **`max_verified_game_version` is not set.** The code was built and its
   prototypes compared on 0.8.9, but not yet played on it.
 - **Built files in `old/`.** `old/Fusion_Horizon/CustomAssetPack.dll` and `.pdb`

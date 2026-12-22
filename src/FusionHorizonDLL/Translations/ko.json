@@ -64,7 +64,7 @@
   ["Product_dupic_rod__desc", "경수로의 사용후 핵연료로 OREOX 공정을 통해 직접 만드는 연료봉입니다. 산화와 환원을 반복해 사용후 핵연료를 기계적으로 분쇄하고, 플루토늄을 화학적으로 분리하지 않은 채 새 펠릿으로 다시 소결합니다. 전용 CANDU 연료봉이나 MOX 연료봉보다 덜 정제되었지만 중수 감속 CANDU 원자로에는 충분한 핵분열성이 있습니다. CANDU II와 CANDU III 원자로에서만 쓸 수 있습니다."],
   ["Recipe_dupic_rod_reprocessing__desc", "OREOX 공정(산화와 환원의 반복)은 경수로의 사용후 핵연료를 기계적으로 분쇄하고, 플루토늄을 화학적으로 분리하지 않은 채 새 DUPIC 연료봉으로 다시 소결합니다."],
   ["Research_Dupic_Rod__name", "DUPIC 연료 재처리"],
-  ["Research_Dupic_Rod__desc", "DUPIC(PWR 사용후 핵연료의 CANDU 직접 사용)은 기존 핵연료 재처리 시설에서 플루토늄을 화학적으로 분리하지 않고 사용후 핵연료를 기계적으로 새 연료봉으로 재처리합니다. DUPIC 연료봉은 CANDU나 MOX 연료봉보다 빨리 소모되지만, CANDU II와 CANDU III 원자로를 재처리한 사용후 핵연료로 직접 가동할 수 있게 합니다. 연소된 DUPIC 연료봉은 사용후 DUPIC 연료가 되며, 너무 열화되어 OREOX로 다시 재활용할 수 없고 대신 고속증식로의 증식 블랭킷에 쓰입니다."],
+  ["Research_Dupic_Rod__desc", "DUPIC(PWR 사용후 핵연료의 CANDU 직접 사용)은 기존 핵연료 재처리 시설에서 플루토늄을 화학적으로 분리하지 않고 사용후 핵연료를 기계적으로 새 연료봉으로 재처리합니다. DUPIC 연료봉은 CANDU 연료봉보다 오래가지만 MOX 연료봉보다는 빨리 소모되며, CANDU II와 CANDU III 원자로를 재처리한 사용후 핵연료로 직접 가동할 수 있게 합니다. 연소된 DUPIC 연료봉은 사용후 DUPIC 연료가 되며, 너무 열화되어 OREOX로 다시 재활용할 수 없고 대신 고속증식로의 증식 블랭킷에 쓰입니다."],
   ["Product_dupic_spent_fuel__name", "사용후 DUPIC 연료"],
   ["Product_dupic_spent_fuel__desc", "CANDU II 또는 III 원자로에서 연소된 DUPIC 연료봉의 사용후 핵연료입니다. DUPIC 연료봉으로 가공되기 전에 이미 경수로에서 조사되었기 때문에 동위원소 조성이 너무 열화되어 단순한 기계적 OREOX 공정으로는 두 번째 재활용을 할 수 없습니다. 즉, 더는 DUPIC 연료봉으로 만들 수 없습니다. 하지만 일반 사용후 핵연료나 사용후 MOX처럼 고속증식로의 증식 블랭킷에 쓰는 블랭킷 연료로 재처리할 수 있습니다."],
   ["Recipe_dupic_spent_fuel_to_blanket__desc", "동위원소가 너무 열화되어 OREOX로 재활용할 수 없는 사용후 DUPIC 연료를 유리화해, 일반 사용후 핵연료나 사용후 MOX처럼 고속증식로의 증식 블랭킷에 쓰는 블랭킷 연료로 만듭니다."],
@@ -84,5 +84,7 @@
   ["Research_Medical_Supplies_4__name", "의료용품 IV"],
   ["Research_Medical_Supplies_4__desc", "핵의학용 산업용 동위원소와 첨단 의료 장비용 플라스마 모듈을 결합해, 진료소에 직접 제공되는 가장 발전된 의료 등급인 의료용품 IV를 잠금 해제합니다."],
   ["Research_Organic_Pesticide__name", "유기 농약"],
-  ["Research_Organic_Pesticide__desc", "유기 농약은 식물, 미생물, 광물에서 얻은 천연 성분으로 만든 해충 방제 제품입니다. 화합물이기는 하지만 천연 원료에서 나오며 환경에서 합성 농약보다 빨리 분해되는 경향이 있어, 일반적으로 잔류성이 낮고 생태계와 인체 건강에 덜 해롭습니다."]
+  ["Research_Organic_Pesticide__desc", "유기 농약은 식물, 미생물, 광물에서 얻은 천연 성분으로 만든 해충 방제 제품입니다. 화합물이기는 하지만 천연 원료에서 나오며 환경에서 합성 농약보다 빨리 분해되는 경향이 있어, 일반적으로 잔류성이 낮고 생태계와 인체 건강에 덜 해롭습니다."],
+  ["Research_Candu_Reactor_2__name", "CANDU 원자로 II"],
+  ["Research_Candu_Reactor_2__desc", "첫 번째보다 강력한 첨단 CANDU 원자로입니다. MOX 연료봉과 DUPIC 연료봉도 태울 수 있으며, 연산 능력을 쓸 수 있으면 출력 수준을 자동으로 조절합니다."]
 ]

@@ -19,7 +19,7 @@ namespace FusionHorizon.Data;
 ///
 /// A recipe that needs a prototype the game no longer has is skipped with a warning, by the rules in
 /// <see cref="RecipeAvailability"/>.
-/// Confidence: verified (the registered prototypes were compared with version 0.3.0, game 0.8.9, with
+/// Confidence: verified (the registered prototypes were compared with version 0.3.0, apart from the helium rate, game 0.8.9, with
 /// placeholders for the prototypes in <c>ModIDs.External</c>).
 /// </summary>
 internal class RecipesData : IModData {
@@ -215,11 +215,15 @@ internal class RecipesData : IModData {
 		});
 	}
 
-	/// <summary>Lets the player get rid of excess helium: a recipe with no output, on the vanilla smoke stacks.</summary>
+	/// <summary>
+	/// Lets the player get rid of excess helium: a recipe with no output, on the vanilla smoke stacks. The
+	/// rates are those of the vanilla gases there: 20 every 20 s on the small one, 15 times as much on
+	/// the large one.
+	/// </summary>
 	private static void registerHeliumVenting(ProtoRegistrator registrator) {
 		add(registrator, new RecipeSpec(ModIDs.Recipes.HeliumDischargedT2) {
 			Inputs = { { ModIDs.Products.Helium, 30 } },
-			Machines = { { Ids.Machines.SmokeStackLarge, 30 } },
+			Machines = { { Ids.Machines.SmokeStackLarge, 30, 15 } },
 		});
 
 		add(registrator, new RecipeSpec(ModIDs.Recipes.HeliumDischargedT1) {

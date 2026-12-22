@@ -13,7 +13,7 @@ A mod for [**Captain of Industry**](https://store.steampowered.com/app/1594320/C
 ## Features
 
 ### Fission — the CANDU line
-- **CANDU I / II / III** heavy-water nuclear reactors, chained as real in-place upgrade tiers (CANDU I → II via `SetNextTier`).
+- **CANDU I / II / III** heavy-water nuclear reactors, chained as real in-place upgrade tiers. CANDU II and III each have their own research.
 - **CANDU III** runs its entire coolant/steam circuit on tritium-rich heavy water instead of the regular kind, requiring a **Tritium Separator** to recover both Tritium and reusable Super-Pressurized Heavy Water.
 - **DUPIC fuel reprocessing** (*Direct Use of spent PWR fuel In CANDU*): mechanically reprocesses vanilla Spent Fuel into DUPIC Rods via the real-world OREOX process, without ever chemically separating plutonium. Burns only in CANDU II/III; the resulting DUPIC Spent Fuel is isotopically degraded and instead feeds a Fast Breeder Reactor's breeding blanket.
 - **Isotope Separation**: an endgame-of-fission technology that separates fission platinum-group metals and sealed Cs-137/Sr-90 sources out of vanilla Fission Products, yielding reusable Industrial Isotopes and Depleted Fission Products.
@@ -84,7 +84,7 @@ Translation files live under `src/FusionHorizonDLL/Translations/<lang>.json` and
 | Italian, French, Spanish, German, Brazilian Portuguese | up to 0.3.0 |
 | Catalan, Czech, Dutch, Estonian, Hungarian, Japanese, Korean, Norwegian Bokmål, Polish, Swedish, Turkish, Ukrainian, Simplified Chinese, Traditional Chinese | **machine translated** after 0.3.0 |
 
-After 0.3.0, three descriptions were corrected by machine in the older languages too (see the [changelog](CHANGELOG.md)). Corrections from native speakers are welcome: edit `Translations/<lang>.json`.
+After 0.3.0, six descriptions were corrected, and the texts of one new research node added, by machine in the older languages too (see the [changelog](CHANGELOG.md)). Corrections from native speakers are welcome: edit `Translations/<lang>.json`.
 
 Pull requests follow [AGENTS.md](AGENTS.md); [docs/](docs/README.md) lists every value, with its source where it is known.
 

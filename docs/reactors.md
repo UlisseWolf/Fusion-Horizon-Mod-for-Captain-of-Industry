@@ -4,7 +4,8 @@ All four are the game's own `NuclearReactorProto`, with the layout, 3D model and
 construction cost of a vanilla reactor. In the main loop and in the emergency cooling loop
 they carry heavy water or helium instead of water; the Heat Exchanger makes the steam.
 Defined in `Source/Data/ReactorData.cs` and `ReactorLayouts.cs`. Not yet tested in game
-since the rewrite after 0.3.0; the registered prototypes are identical to 0.3.0.
+since the rewrite after 0.3.0; apart from the texts, the registered reactors are identical to
+0.3.0.
 
 | Value | CANDU I | CANDU II | CANDU III | Fusion | Source |
 |---|---|---|---|---|---|
@@ -23,8 +24,9 @@ since the rewrite after 0.3.0; the registered prototypes are identical to 0.3.0.
 vanilla Fast breeder reactor does the same: it doubles Nuclear reactor II's power because it
 puts out a more valuable fluid. Its heat balance therefore stays the one of CANDU II.
 
-**CANDU II** is in no research node, so the game does not lock it: an open point in
-AGENTS.md section 10.
+**CANDU II** is unlocked by its own research, Nuclear Reactor CANDU II (see
+[research-tree.md](research-tree.md)). Up to 0.3.0 it was in no research node, so the game
+left it unlocked from the start.
 
 ## Fuels
 
@@ -36,8 +38,8 @@ AGENTS.md section 10.
 | DUPIC Rod | CANDU II, III | DUPIC Spent Fuel | 80 | Design: fuel that has already burned once; see the note |
 | Fusion Core Fuel | Fusion | Helium | 15 | Vanilla: core fuel of the Fast breeder reactor |
 
-The DUPIC research text says these rods burn out faster than CANDU rods, but 80 s is longer
-than 60 s: an open point in AGENTS.md section 10.
+A DUPIC Rod lasts longer than a CANDU Rod and less than a MOX rod. Real DUPIC fuel also gives
+more energy per tonne than the natural uranium CANDU reactors usually burn.
 
 ## Plasma from the fusion reactor
 

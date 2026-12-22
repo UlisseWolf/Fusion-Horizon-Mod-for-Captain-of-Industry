@@ -10,6 +10,7 @@ public static partial class ModIDs {
 	public static partial class Research {
 
 		public static readonly ResNodeID CanduReactor     = new("Research_Candu_Reactor");
+		public static readonly ResNodeID CanduReactor2     = new("Research_Candu_Reactor_2");
 		public static readonly ResNodeID CanduReactor3     = new("Research_Candu_Reactor_3");
 		public static readonly ResNodeID DupicRod          = new("Research_Dupic_Rod");
 		public static readonly ResNodeID FusionReactor     = new("Research_Fusion_Reactor");

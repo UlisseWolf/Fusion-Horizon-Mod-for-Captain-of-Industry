@@ -1,3 +1,4 @@
+using Mafi;
 using Mafi.Base;
 using Mafi.Core.Factory.Machines;
 using Mafi.Core.Mods;
@@ -15,9 +16,9 @@ namespace FusionHorizon.Data;
 /// points the way the product moves. The game numbers ports in reading order, top row first: a new
 /// port must come after all the existing ones, or connections in saved games would shift.
 ///
-/// No machine sets costs, workers, maintenance or electricity, so all are free to build and run.
-/// This has been so since the first C# version; see AGENTS.md section 10.
-/// Confidence: verified (the registered prototypes were compared with version 0.3.0, game 0.8.9).
+/// Construction cost, workers, maintenance and electricity are also those of the vanilla machine each
+/// one is based on.
+/// Confidence: verified (the registered prototypes were compared with the vanilla ones, game 0.8.9).
 /// </summary>
 internal class MachineData : IModData {
 
@@ -27,13 +28,15 @@ internal class MachineData : IModData {
 		registerTritiumSeparator(registrator);
 	}
 
-	/// <summary>Layout and model of the vanilla Thermal desalinator.</summary>
+	/// <summary>Layout, model, costs and electricity of the vanilla Thermal desalinator.</summary>
 	private static void registerHeatExchanger(ProtoRegistrator registrator) {
 		addMachine(registrator, ModIDs.Machines.HeatExchangerCandu, "Heat Exchanger",
 			"A heat exchanger is a device that transfers thermal energy between two fluids while " +
 			"keeping them separate, allowing a circuit to be heated or cooled without mixing the " +
 			"substances involved.",
 			Ids.ToolbarCategories.Water,
+			Costs.Machines.ThermalDesalinator,
+			400.Kw(),
 			"Assets/Base/Machines/Water/ThermalDesalinator.prefab",
 			"A@>[3][3][3][3][3][3][3][3][3][3][3]>@W",
 			"   [3][3][3][3][3][3][3][4][3][3][3]   ",
@@ -42,7 +45,7 @@ internal class MachineData : IModData {
 	}
 
 	/// <summary>
-	/// Layout and model of the vanilla Incineration plant, plus the loose output Z in the last row,
+	/// Layout, model, costs and electricity of the vanilla Incineration plant, plus the loose output Z in the last row,
 	/// for slag.
 	/// </summary>
 	private static void registerIncinerationPlantT2(ProtoRegistrator registrator) {
@@ -51,6 +54,8 @@ internal class MachineData : IModData {
 			"incinerator. The process has a positive energy balance and produces steam. Thanks to " +
 			"the plasma, no pollution is generated, only slag from inorganic waste.",
 			Ids.ToolbarCategories.Waste_Solid,
+			Costs.Machines.IncinerationPlant,
+			500.Kw(),
 			"Assets/Base/Machines/Waste/IncinerationPlant.prefab",
 			"   [2][2][2][5][5][5][8][8][8][8][8][8][8][6]   ",
 			"C@>[2][2][2][5][5][5][8][8][8][8][8][8][8][6]>@Y",
@@ -63,12 +68,14 @@ internal class MachineData : IModData {
 			"                           v~Z                  ");
 	}
 
-	/// <summary>Layout and model of the vanilla Electrolyzer II, until it has its own model.</summary>
+	/// <summary>Layout, model, costs and electricity of the vanilla Electrolyzer II, until it has its own model.</summary>
 	private static void registerTritiumSeparator(ProtoRegistrator registrator) {
 		addMachine(registrator, ModIDs.Machines.TritiumSeparator, "Tritium Separator",
 			"Separates the tritium-rich, high-pressure heavy water drawn from a CANDU 3 reactor's " +
 			"coolant loop into pure Tritium and Super-Pressurized Heavy Water, ready to be reused.",
 			Ids.ToolbarCategories.Power_Nuclear,
+			Costs.Machines.ElectrolyzerT2,
+			1100.Kw(),
 			"Assets/Base/Machines/Water/ElectrolyzerT2.prefab",
 			"   [3][3][3][3][3][3][3][3]   ",
 			"   [3][3][3][3][3][3][3][3]>@X",
@@ -79,10 +86,13 @@ internal class MachineData : IModData {
 
 	private static void addMachine(
 			ProtoRegistrator registrator, MachineProto.ID id, string name, string description,
-			Proto.ID category, string prefabPath, params string[] layout) {
+			Proto.ID category, EntityCostsTpl costs, Electricity electricity,
+			string prefabPath, params string[] layout) {
 		registrator.MachineProtoBuilder
 			.Start(name, id)
 			.Description(description)
+			.SetCost(costs)
+			.SetElectricityConsumption(electricity)
 			.SetCategories(category)
 			.SetLayout(layout)
 			.SetPrefabPath(prefabPath)

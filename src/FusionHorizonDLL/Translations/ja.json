@@ -64,7 +64,7 @@
   ["Product_dupic_rod__desc", "軽水炉の使用済み燃料からOREOXプロセスで直接作られる燃料棒。酸化と還元を繰り返して使用済み燃料を機械的に粉砕し、プルトニウムを化学的に分離することなく新しいペレットに焼結し直す。CANDU専用燃料棒やMOX燃料棒ほど精製されていないが、重水減速のCANDU原子炉には十分な核分裂性がある。CANDU IIとCANDU IIIでのみ使用できる。"],
   ["Recipe_dupic_rod_reprocessing__desc", "OREOXプロセス（酸化と還元の繰り返し）は、軽水炉の使用済み燃料を機械的に粉砕し、プルトニウムを化学的に分離することなく新しいDUPIC燃料棒に焼結し直す。"],
   ["Research_Dupic_Rod__name", "DUPIC燃料再処理"],
-  ["Research_Dupic_Rod__desc", "DUPIC（PWR使用済み燃料のCANDUでの直接利用）は、既存の核燃料再処理プラントを使い、プルトニウムを化学的に分離することなく使用済み燃料を機械的に新しい燃料棒へ再処理する。DUPIC燃料棒はCANDU燃料棒やMOX燃料棒より早く燃え尽きるが、CANDU IIとCANDU IIIを再処理した使用済み燃料で直接運転できる。燃焼後に残る使用済みDUPIC燃料は劣化が進みすぎてOREOXでは再利用できず、代わりに高速増殖炉の増殖ブランケットに使われる。"],
+  ["Research_Dupic_Rod__desc", "DUPIC（PWR使用済み燃料のCANDUでの直接利用）は、既存の核燃料再処理プラントを使い、プルトニウムを化学的に分離することなく使用済み燃料を機械的に新しい燃料棒へ再処理する。DUPIC燃料棒はCANDU燃料棒より長持ちするがMOX燃料棒よりは早く燃え尽き、CANDU IIとCANDU IIIを再処理した使用済み燃料で直接運転できる。燃焼後に残る使用済みDUPIC燃料は劣化が進みすぎてOREOXでは再利用できず、代わりに高速増殖炉の増殖ブランケットに使われる。"],
   ["Product_dupic_spent_fuel__name", "使用済みDUPIC燃料"],
   ["Product_dupic_spent_fuel__desc", "CANDU IIまたはIIIで燃焼したDUPIC燃料棒の使用済み燃料。DUPIC燃料棒に加工される前に軽水炉ですでに照射されているため、同位体組成の劣化が進みすぎており、単純な機械的OREOXプロセスでは二度目の再利用ができない。つまり、新しいDUPIC燃料棒には戻せない。ただし、通常の使用済み燃料や使用済みMOXと同様に、高速増殖炉の増殖ブランケット用のブランケット燃料に再処理できる。"],
   ["Recipe_dupic_spent_fuel_to_blanket__desc", "同位体の劣化が進みOREOXで再利用できない使用済みDUPIC燃料をガラス固化し、通常の使用済み燃料や使用済みMOXと同様に、高速増殖炉の増殖ブランケット用のブランケット燃料にする。"],
@@ -84,5 +84,7 @@
   ["Research_Medical_Supplies_4__name", "医療用品 IV"],
   ["Research_Medical_Supplies_4__desc", "核医学用の工業用同位体と先進医療機器用のプラズマモジュールを組み合わせ、診療所に直接提供される最も先進的な医療用品 IVを解放する。"],
   ["Research_Organic_Pesticide__name", "有機農薬"],
-  ["Research_Organic_Pesticide__desc", "有機農薬は、植物、微生物、鉱物に由来する天然成分から作られる害虫防除剤。化合物ではあるが天然由来で、合成農薬より環境中で速く分解する傾向があるため、一般に残留しにくく、生態系や人の健康への害も少ない。"]
+  ["Research_Organic_Pesticide__desc", "有機農薬は、植物、微生物、鉱物に由来する天然成分から作られる害虫防除剤。化合物ではあるが天然由来で、合成農薬より環境中で速く分解する傾向があるため、一般に残留しにくく、生態系や人の健康への害も少ない。"],
+  ["Research_Candu_Reactor_2__name", "CANDU原子炉 II"],
+  ["Research_Candu_Reactor_2__desc", "最初のものより強力な、先進的なCANDU原子炉。MOX燃料棒とDUPIC燃料棒も燃焼でき、計算能力が利用可能なら出力レベルを自動調整する。"]
 ]
