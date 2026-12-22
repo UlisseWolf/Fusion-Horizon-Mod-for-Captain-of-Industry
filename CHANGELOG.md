@@ -12,13 +12,14 @@ sets the same version in `src/FusionHorizonDLL/manifest.json`.
   They have the construction cost, workers, maintenance and electricity of the vanilla
   machine each is based on: Thermal desalinator (400 kW), Incineration plant (500 kW) and
   Electrolyzer II (1100 kW). In existing saves, the ones already built start to need
-  workers, maintenance and electricity.
+  workers, maintenance and electricity, and demolishing them should give parts back.
 - CANDU II has its own research, Nuclear Reactor CANDU II, after Nuclear Reactor CANDU
   and the vanilla Nuclear reactor II. Before, it could be built from the start of a new
   game. Saves where it is already unlocked keep it.
 - The large smoke stack vents helium 15 times faster, like the vanilla gases.
-- The mod can no longer be unticked in a save that uses it. Its buildings and products
-  would be lost with it.
+- The mod is now marked as not safely removable from a saved game: a save with its
+  buildings does not load without it.
+- CANDU III also requires the CANDU II research.
 - The mod's code was rewritten to follow the new `AGENTS.md`. Apart from the changes
   listed here, products, machines, reactors, recipes, research, costs and IDs are the
   same as in 0.3.0.
@@ -37,7 +38,6 @@ sets the same version in `src/FusionHorizonDLL/manifest.json`.
   Separator gives Super-Pressurized Heavy Water, not regular high-pressure Heavy
   Water (Tritium Separator and Heavy Water (High, Tritium-rich)), and the helium
   steam recipe makes super-pressurized steam and gives back helium, not heavy water.
-
 - The DUPIC research said these rods burn out faster than CANDU rods. They last longer
   than CANDU rods and less than MOX rods.
 - The CANDU II and III descriptions said that the automatic power level needs rated

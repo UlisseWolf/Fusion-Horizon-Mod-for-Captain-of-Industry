@@ -85,6 +85,6 @@
   ["Research_Medical_Supplies_4__desc", "Combina Isótopos Industriales para medicina nuclear con Módulos de Plasma para equipos médicos avanzados basados en plasma, desbloqueando los Suministros Médicos IV — el nivel más avanzado de asistencia sanitaria, proporcionado directamente a las Clínicas."],
   ["Research_Organic_Pesticide__name", "Pesticidas Orgánicos"],
   ["Research_Organic_Pesticide__desc", "Los pesticidas orgánicos son productos fitosanitarios derivados de ingredientes naturales de origen botánico, microbiano o mineral. Aunque son compuestos químicos, proceden de fuentes naturales y tienden a descomponerse más rápidamente en el medio ambiente que los pesticidas sintéticos, por lo que suelen ser menos persistentes y menos dañinos para los ecosistemas y la salud humana."],
-  ["Research_Candu_Reactor_2__name", "Reactor nuclear CANDU II"],
+  ["Research_Candu_Reactor_2__name", "Reactor Nuclear CANDU II"],
   ["Research_Candu_Reactor_2__desc", "Un reactor CANDU avanzado, más potente que el primero. También puede quemar barras MOX y Barras DUPIC, y ajusta automáticamente su nivel de potencia si hay capacidad de cálculo disponible."]
 ]

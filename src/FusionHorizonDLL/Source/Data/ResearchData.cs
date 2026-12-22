@@ -23,7 +23,7 @@ namespace FusionHorizon.Data;
 /// Game member used: <c>ResearchNodeProto.AddParent</c>, public, which adds a prerequisite to a node
 /// that already exists. It only asks that the prototype database is not initialized yet, which the
 /// game does after every mod has registered its data.
-/// Confidence: verified (the registered prototypes were compared with version 0.3.0, game 0.8.9, with a
+/// Confidence: verified (the registered prototypes were compared with version 0.3.0, apart from the CANDU II node, game 0.8.9, with a
 /// placeholder for the Recipes++ node).
 /// </summary>
 internal class ResearchData : IModData {
@@ -104,7 +104,7 @@ internal class ResearchData : IModData {
 			CostMonths = 750,
 			GridPosition = new Vector2i(172, 50),
 			Icon = ModIDs.Products.HeavyWaterHighTritium,
-			Parents = { ModIDs.Research.FusionReactor },
+			Parents = { ModIDs.Research.FusionReactor, ModIDs.Research.CanduReactor2 },
 			Products = { ModIDs.Products.HeavyWaterHighTritium, ModIDs.Products.HeavyWaterSp },
 			Recipes = { ModIDs.Recipes.TritiumSeparation, ModIDs.Recipes.PrimarySteamGeneratorSp },
 			Machines = { ModIDs.Machines.TritiumSeparator },

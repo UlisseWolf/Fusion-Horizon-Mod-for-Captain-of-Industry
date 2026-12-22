@@ -85,6 +85,6 @@
   ["Research_Medical_Supplies_4__desc", "Combine des Isotopes Industriels pour la médecine nucléaire avec des Modules à Plasma pour des équipements médicaux avancés à base de plasma, débloquant les Fournitures Médicales IV — le niveau le plus avancé de soins de santé, fourni directement aux Cliniques."],
   ["Research_Organic_Pesticide__name", "Pesticides Biologiques"],
   ["Research_Organic_Pesticide__desc", "Les pesticides biologiques sont des produits phytosanitaires dérivés d'ingrédients naturels d'origine botanique, microbienne ou minérale. Bien qu'il s'agisse de composés chimiques, ils proviennent de sources naturelles et se dégradent généralement plus rapidement dans l'environnement que les pesticides de synthèse, ce qui les rend en général moins persistants et moins nocifs pour les écosystèmes et la santé humaine."],
-  ["Research_Candu_Reactor_2__name", "Réacteur nucléaire CANDU II"],
+  ["Research_Candu_Reactor_2__name", "Réacteur Nucléaire CANDU II"],
   ["Research_Candu_Reactor_2__desc", "Un réacteur CANDU avancé, plus puissant que le premier. Il peut aussi brûler des barres MOX et des Barres DUPIC, et ajuste automatiquement son niveau de puissance si une puissance de calcul est disponible."]
 ]

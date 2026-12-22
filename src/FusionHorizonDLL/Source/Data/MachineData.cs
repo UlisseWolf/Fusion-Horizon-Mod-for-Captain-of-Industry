@@ -86,7 +86,8 @@ internal class MachineData : IModData {
 
 	private static void addMachine(
 			ProtoRegistrator registrator, MachineProto.ID id, string name, string description,
-			Proto.ID category, EntityCostsTpl costs, Electricity electricity, string prefabPath, params string[] layout) {
+			Proto.ID category, EntityCostsTpl costs, Electricity electricity,
+			string prefabPath, params string[] layout) {
 		registrator.MachineProtoBuilder
 			.Start(name, id)
 			.Description(description)
