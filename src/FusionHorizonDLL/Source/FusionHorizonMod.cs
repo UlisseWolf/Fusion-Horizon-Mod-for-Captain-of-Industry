@@ -1,4 +1,4 @@
-﻿using FusionHorizon.Data;
+using FusionHorizon.Data;
 using Mafi;
 using Mafi.Collections;
 using Mafi.Core.Game;
@@ -7,11 +7,16 @@ using Mafi.Core.Prototypes;
 
 namespace FusionHorizon;
 
-// Entry point for a Captain of Industry DLL mod. Every mod needs exactly one class
-// implementing IMod; its full type name (namespace + class) must match
-// "primary_mod_class_name" in manifest.json, and the built assembly name must match
-// "primary_dlls".
+/// <summary>
+/// Entry point of the mod: the game creates the class named in <c>primary_mod_class_name</c> of
+/// <c>manifest.json</c>. The mod only registers prototypes, through the public
+/// <see cref="ProtoRegistrator"/>. It has no services, no saved state of its own, no Harmony patch and
+/// no reflection.
+/// </summary>
 public sealed class FusionHorizonMod : IMod {
+
+	/// <summary>Starts every line the mod writes in the game log.</summary>
+	internal const string LOG_PREFIX = "[Fusion Horizon]";
 
 	public bool IsUiOnly => false;
 
@@ -24,28 +29,24 @@ public sealed class FusionHorizonMod : IMod {
 	public FusionHorizonMod(ModManifest manifest) {
 		Manifest = manifest;
 		JsonConfig = new(this);
-
-		Log.Info($"{manifest.DisplayName} v{manifest.Version}");
+		Log.Info($"{LOG_PREFIX} {manifest.DisplayName} v{manifest.Version}");
 	}
 
-	// Called once at startup to register everything the mod adds (products, recipes,
-	// machines, research). Each RegisterData<T>() call runs one IModData class's
-	// RegisterData(ProtoRegistrator) method. Order matters here: later classes can look
-	// up protos registered by earlier ones via registrator.PrototypesDb.GetOrThrow(...),
-	// so register in dependency order (products/machines before the recipes that bind to
-	// them, research last since it references products/recipes/machines).
+	/// <summary>
+	/// The order matters: recipes look up products and machines, research looks up all the others.
+	/// </summary>
 	public void RegisterPrototypes(ProtoRegistrator registrator) {
-		Log.Info("[Fusion Horizon] Registering prototypes");
+		Log.Info($"{LOG_PREFIX} Registering prototypes");
 
 		registrator.RegisterData<ProductData>();
 		registrator.RegisterData<MachineData>();
+		registrator.RegisterData<ReactorData>();
 		registrator.RegisterData<RecipesData>();
 		registrator.RegisterData<ResearchData>();
 	}
 
-	// Remaining IMod lifecycle hooks. Unused here, but every mod must implement them:
-	// RegisterDependencies for DI container bindings, EarlyInit/Initialize for runtime
-	// setup, MigrateJsonConfig for save-compatible config upgrades, Dispose for cleanup.
+	// The rest of the IMod lifecycle, which this mod does not need.
+
 	public void RegisterDependencies(DependencyResolverBuilder depBuilder, ProtosDb protosDb, bool gameWasLoaded) { }
 
 	public void EarlyInit(DependencyResolver resolver) { }
