@@ -8,7 +8,7 @@
   "mod_dependencies": [
     "worldgen-plus-plus",
     "recipes-plus-plus",
-    "CommunityProducts >= 0.2.0"
+    "CommunityProducts >= 0.2.1"
   ],
   "optional_mod_dependencies": [],
   "incompatible_mods": [],

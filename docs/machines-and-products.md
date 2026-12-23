@@ -20,8 +20,9 @@ not shift. Defined in `Source/Data/MachineData.cs`.
 
 The products are registered by Community Products (`CommunityProducts.CP_*` IDs, see
 `Source/ModIDs.Products.cs`), with the same names, icons, colors, radioactivity and belt quantity
-as in 0.3.0. Their cargo models are drawn through Community Products mesh families instead of
-Fusion Horizon's prefabs: same meshes and albedo maps, flat normal map, matte surface. The two
+as in 0.3.0. Their cargo models use the game's own mesh families (Barrel, Puck, Box) and the
+meshes of vanilla Asteroid booster parts, the same meshes Fusion Horizon's prefabs had copied from
+the game files, with the same albedo maps, a flat normal map and a matte surface. The two
 game rules below are added by this mod in `Source/Data/ProductData.cs`.
 
 | Product | Value | Source |

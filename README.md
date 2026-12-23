@@ -6,7 +6,7 @@ A mod for [**Captain of Industry**](https://store.steampowered.com/app/1594320/C
 - **Author:** Ulisse Wolf
 - **Minimum game version:** 0.8.8
 - **License:** [COI-Open v1.0](LICENSE)
-- **Dependencies:** `worldgen-plus-plus`, `recipes-plus-plus`, [Community Products](https://github.com/UlisseWolf/CoI_CommunityProducts) 0.2.0 or later (distributed through the in-game [Mods browser](https://coigame.com/Mods), not GitHub)
+- **Dependencies:** `worldgen-plus-plus`, `recipes-plus-plus`, [Community Products](https://github.com/UlisseWolf/CoI_CommunityProducts) 0.2.1 or later (distributed through the in-game [Mods browser](https://coigame.com/Mods), not GitHub)
 
 > Fusion Horizon started as a Python/CustomAssets mod and has since been fully ported to a native C# DLL mod, following the format described in [Captain-of-industry-modding](https://github.com/MaFi-Games/Captain-of-industry-modding). The legacy version is kept in [`old/`](old) for reference and save-compatibility history; all active development happens in [`src/`](src).
 
@@ -35,7 +35,7 @@ All 19 products of the mod (heavy water and its pressurized forms, deuterium, tr
 
 ## Installation
 
-1. Make sure the dependencies (`worldgen-plus-plus`, `recipes-plus-plus`, Community Products 0.2.0 or later) are installed first.
+1. Make sure the dependencies (`worldgen-plus-plus`, `recipes-plus-plus`, Community Products 0.2.1 or later) are installed first.
 2. Grab the latest release, or build from source (see below).
 3. Drop the mod folder into your Captain of Industry `Mods` directory so that `manifest.json` sits at `.../Mods/Fusion_Horizon/manifest.json`.
 4. Enable **Fusion Horizon** from the in-game mod list.
@@ -84,7 +84,7 @@ While a save loads, the mod temporarily redirects each old ID to the Community P
 
 A save made without Community Products does not list it as a mod of the save. If the game unticks Fusion Horizon in the save's **Mods & DLCs** screen, load Community Products in the game session first:
 
-1. Install Community Products 0.2.0 or later.
+1. Install Community Products 0.2.1 or later.
 2. Start a new game with Fusion Horizon and its dependencies enabled, and wait until it has loaded.
 3. Without closing the game, return to the main menu and load the old save. In its **Mods & DLCs** screen, check that Fusion Horizon and Community Products are both ticked.
 4. Save the game. The save now lists Community Products and loads normally from then on.

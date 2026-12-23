@@ -14,12 +14,12 @@ namespace FusionHorizon.Data;
 ///
 /// Game member used: <c>ProtosDb.TryGetProto&lt;T&gt;(Proto.ID, out T)</c> (public API, through
 /// <see cref="ProtoLookup"/>).
-/// Confidence: verified against the 0.8.9 assemblies (all registered with Community Products 0.2.0).
+/// Confidence: verified against the 0.8.9 assemblies (all registered with Community Products 0.2.1).
 /// </summary>
 internal static class SharedProducts {
 
 	/// <summary>The Community Products version that registers all of them (<c>manifest.json</c>).</summary>
-	internal const string MIN_COMMUNITY_PRODUCTS_VERSION = "0.2.0";
+	internal const string MIN_COMMUNITY_PRODUCTS_VERSION = "0.2.1";
 
 	public static bool AllRegistered(ProtosDb db) {
 		string[] missing = ModIDs.LegacyProducts.ALL
