@@ -94,6 +94,9 @@
          natively); remove a stale copy left in the deployed folder by older builds. -->
     <Delete Files="$(COI_MODS)\$(TargetName)\Translations\en.json" />
     <Copy SourceFiles="@(_DeployedTranslations)" DestinationFiles="@(_DeployedTranslationsDest)" SkipUnchangedFiles="true" Condition="Exists('$(ProjectDir)Translations')" />
+    <!-- The products, their icons and models moved to Community Products after 0.3.0, and this
+         mod ships no AssetBundles any more; remove the stale ones left by older builds. -->
+    <RemoveDir Directories="$(COI_MODS)\$(TargetName)\AssetBundles" Condition="!Exists('$(ProjectDir)AssetBundles')" />
     <Copy SourceFiles="@(AssetBundles)" DestinationFolder="$(COI_MODS)\$(TargetName)\AssetBundles" Condition="'@(AssetBundles)' != ''" />
     <Message Text="[FusionHorizon] Deployed to $(COI_MODS)\$(TargetName)\" Importance="high" />
   </Target>

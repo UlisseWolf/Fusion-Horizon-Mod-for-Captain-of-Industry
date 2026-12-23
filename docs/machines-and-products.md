@@ -18,7 +18,11 @@ not shift. Defined in `Source/Data/MachineData.cs`.
 
 ## Products with special behaviour
 
-Defined in `Source/Data/ProductData.cs`.
+The products are registered by Community Products (`CommunityProducts.CP_*` IDs, see
+`Source/ModIDs.Products.cs`), with the same names, icons, colors, radioactivity and belt quantity
+as in 0.3.0. Their cargo models are drawn through Community Products mesh families instead of
+Fusion Horizon's prefabs: same meshes and albedo maps, flat normal map, matte surface. The two
+game rules below are added by this mod in `Source/Data/ProductData.cs`.
 
 | Product | Value | Source |
 |---|---|---|

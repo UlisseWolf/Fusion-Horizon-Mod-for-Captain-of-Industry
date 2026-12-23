@@ -9,9 +9,11 @@ namespace FusionHorizon;
 
 /// <summary>
 /// Entry point of the mod: the game creates the class named in <c>primary_mod_class_name</c> of
-/// <c>manifest.json</c>. The mod only registers prototypes, through the public
-/// <see cref="ProtoRegistrator"/>. It has no services, no saved state of its own, no Harmony patch and
-/// no reflection.
+/// <c>manifest.json</c>. The mod registers prototypes through the public
+/// <see cref="ProtoRegistrator"/>, using the products of Community Products (a required
+/// dependency). It has no services, no saved state of its own and no Harmony patch. Its only
+/// reflection is <see cref="LegacyProductMigration"/>, which loads the products of saves made with
+/// 0.3.0 or earlier.
 /// </summary>
 public sealed class FusionHorizonMod : IMod {
 
@@ -34,9 +36,13 @@ public sealed class FusionHorizonMod : IMod {
 
 	/// <summary>
 	/// The order matters: recipes look up products and machines, research looks up all the others.
+	/// Everything needs the Community Products products, so nothing is registered without them.
 	/// </summary>
 	public void RegisterPrototypes(ProtoRegistrator registrator) {
 		Log.Info($"{LOG_PREFIX} Registering prototypes");
+		if (!SharedProducts.AllRegistered(registrator.PrototypesDb)) {
+			return;
+		}
 
 		registrator.RegisterData<ProductData>();
 		registrator.RegisterData<MachineData>();
@@ -45,13 +51,24 @@ public sealed class FusionHorizonMod : IMod {
 		registrator.RegisterData<ResearchData>();
 	}
 
-	// The rest of the IMod lifecycle, which this mod does not need.
+	/// <summary>
+	/// Called after every mod's prototypes are registered and before a save's world state is read:
+	/// the moment to let old product IDs resolve (see <see cref="LegacyProductMigration"/>).
+	/// </summary>
+	public void RegisterDependencies(DependencyResolverBuilder depBuilder, ProtosDb protosDb, bool gameWasLoaded) {
+		if (gameWasLoaded) {
+			LegacyProductMigration.BeginLoad(protosDb);
+		}
+	}
 
-	public void RegisterDependencies(DependencyResolverBuilder depBuilder, ProtosDb protosDb, bool gameWasLoaded) { }
+	// The rest of the IMod lifecycle, which this mod does not need.
 
 	public void EarlyInit(DependencyResolver resolver) { }
 
-	public void Initialize(DependencyResolver resolver, bool gameWasLoaded) { }
+	/// <summary>The save has been fully read by now; drops the temporary old-ID redirect.</summary>
+	public void Initialize(DependencyResolver resolver, bool gameWasLoaded) {
+		LegacyProductMigration.EndLoad();
+	}
 
 	public void MigrateJsonConfig(VersionSlim savedVersion, Dict<string, object> savedValues) { }
 
