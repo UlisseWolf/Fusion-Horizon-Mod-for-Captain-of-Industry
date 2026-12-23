@@ -10,7 +10,8 @@
   placeholders; no file keeps such an ID that the code no longer uses.
 
 - No text is empty.
-- Every prototype in Source/ModIDs.*.cs has its <id>__name and <id>__desc; a
+- Every machine and research prototype in Source/ModIDs.*.cs has its <id>__name
+  and <id>__desc (products are in Community Products); a
   recipe only its <id>__desc, and only if its RecipeSpec has a description.
 
 Limits: the check cannot see that an English text changed; Loc.Str IDs must be written as a plain string
@@ -78,7 +79,8 @@ def prototype_strings(root: pathlib.Path) -> set:
     """String IDs the game builds for this mod's own prototypes."""
     recipes_with_text = set(RECIPE_WITH_TEXT.findall((root / "Source/Data/RecipesData.cs").read_text(encoding="utf-8-sig")))
     strings = set()
-    for kind in ("Machines", "Products", "Research", "Recipes"):
+    # Products are not listed: Community Products registers them and ships their texts.
+    for kind in ("Machines", "Research", "Recipes"):
         for name, proto_id in PROTO_ID.findall((root / f"Source/ModIDs.{kind}.cs").read_text(encoding="utf-8-sig")):
             if kind != "Recipes":
                 strings |= {f"{proto_id}__name", f"{proto_id}__desc"}

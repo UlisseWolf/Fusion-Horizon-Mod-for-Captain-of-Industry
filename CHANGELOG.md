@@ -8,6 +8,15 @@ sets the same version in `src/FusionHorizonDLL/manifest.json`.
 
 ### Changed
 
+- The mod's 19 products now come from [Community Products](https://github.com/UlisseWolf/CoI_CommunityProducts)
+  0.2.1 (`CommunityProducts.CP_*`), a new required dependency, so other mods can
+  use the same products. Names, icons, colors, radioactivity, belt quantity, the
+  healthcare values of Medical Supplies IV and the decay of Depleted Fission
+  Products are unchanged. Their cargo models use the same meshes, which are the
+  game's own Barrel, Puck, Box and Asteroid booster parts meshes, and the same
+  albedo maps, with a flat normal map and a matte surface, instead of this mod's
+  prefabs. Saves from 0.3.0 load the old product IDs as the new ones (see the
+  README, *Migrating from 0.3.0*). The mod no longer ships asset bundles.
 - The mod's code was rewritten to follow the new `AGENTS.md`. Products, machines,
   reactors, recipes, research, costs and IDs are the same as in 0.3.0.
 - When a game or Recipes++ update removes a prototype the mod uses, the mod now
