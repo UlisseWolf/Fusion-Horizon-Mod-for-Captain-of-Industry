@@ -4,10 +4,14 @@ Changes on `staging` that are not released yet are listed under *Unreleased*.
 The maintainer gives the section its version number and date at release and
 sets the same version in `src/FusionHorizonDLL/manifest.json`.
 
-## Unreleased
+## Unreleased (0.4.0)
 
 ### Changed
 
+- The mod needs Captain of Industry 0.8.9 or later (`min_game_version` and
+  `max_verified_game_version` in `manifest.json`). It is built and its
+  prototypes are checked against the 0.8.9 assemblies, and Community Products
+  0.2.1, which it now requires, was checked only on 0.8.9.
 - The mod's 19 products now come from [Community Products](https://github.com/UlisseWolf/CoI_CommunityProducts)
   0.2.1 (`CommunityProducts.CP_*`), a new required dependency, so other mods can
   use the same products. Names, icons, colors, radioactivity, belt quantity, the

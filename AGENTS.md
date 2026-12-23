@@ -1,7 +1,7 @@
 # AGENTS.md: instructions for coding agents
 
 You are helping develop **Fusion Horizon** (manifest id `Fusion_Horizon`), a C#
-mod for **Captain of Industry 0.8.8 or newer**. The mod adds the CANDU line of
+mod for **Captain of Industry 0.8.9 or newer**. The mod adds the CANDU line of
 heavy-water fission reactors, DUPIC fuel reprocessing, isotope separation, a
 fusion reactor with its deuterium, tritium, helium and plasma chain, a plasma
 incinerator and Medical Supplies IV. It is loaded by the game as an `IMod` and
@@ -383,8 +383,6 @@ when a gap is closed. Several need a decision from your human first.
   to be wrong.
 - **`can_remove_from_saved_game: true`** in `manifest.json` was never verified: a
   save that contains this mod's buildings and products may not load without it.
-- **`max_verified_game_version` is not set.** The code was built and its
-  prototypes compared on 0.8.9, but not yet played on it.
 - **Built files in `old/`.** `old/Fusion_Horizon/CustomAssetPack.dll` and `.pdb`
   were committed before the rule on binaries.
 - **Prototype IDs without the mod prefix.** The game (0.8.8) warns that string IDs
