@@ -4,7 +4,7 @@ A mod for [**Captain of Industry**](https://store.steampowered.com/app/1594320/C
 
 - **Mod ID:** `Fusion_Horizon`
 - **Author:** Ulisse Wolf
-- **Minimum game version:** 0.8.8
+- **Minimum game version:** 0.8.9
 - **License:** [COI-Open v1.0](LICENSE)
 - **Dependencies:** `worldgen-plus-plus`, `recipes-plus-plus`, [Community Products](https://github.com/UlisseWolf/CoI_CommunityProducts) 0.2.1 or later (distributed through the in-game [Mods browser](https://coigame.com/Mods), not GitHub)
 
