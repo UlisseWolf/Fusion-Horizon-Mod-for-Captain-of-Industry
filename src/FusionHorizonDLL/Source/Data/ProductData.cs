@@ -27,9 +27,9 @@ namespace FusionHorizon.Data;
 /// both parameters to the Community Products prototypes, with the same values as in 0.3.0.
 ///
 /// Products are registered in a fixed order: keep it, and add new ones at the end of their group.
-/// Confidence: verified (every value is the one compared with version 0.3.0 on game 0.8.9, before
-/// 12 of the products moved to Community Products). Not yet tested in game together with
-/// Community Products.
+/// Confidence: probable. The same registrations were compared with version 0.3.0 on game 0.8.9
+/// before 12 of the products moved to Community Products, but not again since.
+/// Not yet tested in game.
 /// </summary>
 internal class ProductData : IModData {
 

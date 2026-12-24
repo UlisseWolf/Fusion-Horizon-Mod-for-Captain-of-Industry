@@ -14,7 +14,8 @@ The mod uses no Harmony patch. Its only reflection is `ProtosDb.m_protoById`, be
 
 "Verified" means that a throwaway program registered the base game's prototypes and then the
 mod's with the real assemblies (Mafi 0.8.9), and compared them field by field with those of
-version 0.3.0. It does not replace a test in the game, and it loaded no save.
+version 0.3.0. It does not replace a test in the game, and it loaded no save. It was run
+before the products were split between this mod and Community Products, and not again since.
 
 Recipes++ and WorldGen++ were not part of that comparison: the four prototypes in
 `ModIDs.External` were placeholders with the same IDs, made for the test. How

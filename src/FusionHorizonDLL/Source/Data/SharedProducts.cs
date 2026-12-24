@@ -32,7 +32,7 @@ internal static class SharedProducts {
 			return true;
 		}
 		ProtoLookup.WarnMissing(string.Join(", ", missing),
-			$"every machine, recipe and research node of the mod (Community Products {MIN_COMMUNITY_PRODUCTS_VERSION} or newer is needed)");
+			$"everything this mod adds (Community Products {MIN_COMMUNITY_PRODUCTS_VERSION} or newer is needed)");
 		return false;
 	}
 }

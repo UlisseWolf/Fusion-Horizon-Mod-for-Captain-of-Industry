@@ -21,7 +21,8 @@ sets the same version in `src/FusionHorizonDLL/manifest.json`.
   cargo models of the six unit products use the game's own meshes with the same
   albedo maps, a flat normal map and a matte surface, instead of this mod's
   prefabs. Saves from 0.3.0 load the 12 old product IDs as the new ones (see the
-  README, *Migrating from 0.3.0*). The mod's other seven products are unchanged.
+  README, *Migrating from 0.3.0*). The mod's other seven products are
+  unchanged, apart from one corrected description (see *Fixed*).
 - The mod's code was rewritten to follow the new `AGENTS.md`. Products, machines,
   reactors, recipes, research, costs and IDs are the same as in 0.3.0, except the
   12 product IDs above.
