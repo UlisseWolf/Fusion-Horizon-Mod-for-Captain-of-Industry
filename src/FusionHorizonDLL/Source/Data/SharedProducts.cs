@@ -5,8 +5,8 @@ using Mafi.Core.Prototypes;
 namespace FusionHorizon.Data;
 
 /// <summary>
-/// Checks that Community Products registered the products this mod takes from it: Heavy Water,
-/// Deuterium, Tritium and Helium (<see cref="ModIDs.LegacyProducts"/>). Community Products is a
+/// Checks that Community Products registered the 12 products this mod takes from it
+/// (<see cref="ModIDs.LegacyProducts"/>). Community Products is a
 /// required dependency, so the game loads it first and refuses to start without it; this check
 /// covers an older Community Products that lacks some of them. The reactors and most recipes of the
 /// mod need these products, so when one is missing the mod registers nothing and logs one warning

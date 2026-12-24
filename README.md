@@ -27,7 +27,7 @@ A mod for [**Captain of Industry**](https://store.steampowered.com/app/1594320/C
 
 ### Products from Community Products
 
-Heavy Water, Deuterium, Tritium and Helium are registered by [Community Products](https://github.com/UlisseWolf/CoI_CommunityProducts) under its `CommunityProducts.CP_*` IDs, so other mods can produce and use the same products. The mod's other 15 products (pressurized heavy waters, hot helium, fusion fuel, the plasma stages, CANDU and DUPIC rods, spent fuel, industrial isotopes, depleted fission products, plasma modules and Medical Supplies IV) belong to its own chains and are registered here, under the same IDs as in 0.3.0. If your mod needs one of them, open an issue: it can move to Community Products. See [Migrating from 0.3.0](#migrating-from-030) for existing saves.
+Heavy Water, Deuterium, Tritium, Helium, Fusion Core Fuel, Plasma, CANDU Rod, DUPIC Rod, DUPIC Spent Fuel, Industrial Isotopes, Depleted Fission Products and Medical Supplies IV are registered by [Community Products](https://github.com/UlisseWolf/CoI_CommunityProducts) under its `CommunityProducts.CP_*` IDs, so other mods can produce and use the same products. Fusion Horizon adds the healthcare values of Medical Supplies IV and the decay of Depleted Fission Products. The mod's seven pure intermediates (Heavy Water (High), Heavy Water (High, Tritium-rich), Heavy Water (Super-Pressurized), Helium (High), Plasma Dirty, Refined Plasma and Plasma Module) are registered here, under the same IDs as in 0.3.0. If your mod needs one of them, open an issue: it can move to Community Products. See [Migrating from 0.3.0](#migrating-from-030) for existing saves.
 
 ### Everything else
 - New custom machines (Heat Exchanger, Tritium Separator) alongside recipes bound to several existing vanilla machines (Nuclear Reprocessing Plant, Chemical Plant II, Assembly Plant) rather than inventing redundant buildings.
@@ -52,7 +52,7 @@ dotnet build -c Release
 
 The build needs the game: set the `COI_ROOT` environment variable to its install folder, or `GameDir` in an `Options.user` file next to the `.csproj`. The game-independent tests need only the .NET 8 SDK, from the repository root: `dotnet run --project tests/LogicTests`.
 
-By default the project builds straight into your local Mods folder (`%APPDATA%\Captain of Industry\Mods\Fusion_Horizon\`) via `DeployToModsFolder` in the `.csproj` — set it to `false` if you'd rather deploy manually. Some assets (custom 3D models and textures baked into `AssetBundles/`) are produced by a companion Unity project, not by `dotnet build` alone; see `Source/Data/ProductData.cs` for the model and icon of each product. The mod uses the game's public API, with no Harmony patch; its only reflection loads the shared products of 0.3.0 saves (see [Migrating from 0.3.0](#migrating-from-030)).
+By default the project builds straight into your local Mods folder (`%APPDATA%\Captain of Industry\Mods\Fusion_Horizon\`) via `DeployToModsFolder` in the `.csproj` — set it to `false` if you'd rather deploy manually. Some assets (custom 3D models and textures baked into `AssetBundles/`) are produced by a companion Unity project, not by `dotnet build` alone; see `Source/Data/ProductData.cs` for the ones in use. The mod uses the game's public API, with no Harmony patch; its only reflection loads the shared products of 0.3.0 saves (see [Migrating from 0.3.0](#migrating-from-030)).
 
 ## Repository layout
 
@@ -79,7 +79,7 @@ By default the project builds straight into your local Mods folder (`%APPDATA%\C
 
 ## Migrating from 0.3.0
 
-Up to 0.3.0 this mod registered all its products itself. Now four of them come from Community Products; the others keep their IDs and need no migration.
+Up to 0.3.0 this mod registered all its products itself. Now 12 of them come from Community Products; the other seven keep their IDs and need no migration.
 
 | 0.3.0 ID | Now |
 |---|---|
@@ -87,10 +87,18 @@ Up to 0.3.0 this mod registered all its products itself. Now four of them come f
 | `Product_deuterium` | `CommunityProducts.CP_Deuterium` |
 | `Product_helium` | `CommunityProducts.CP_Helium` |
 | `Product_tritium` | `CommunityProducts.CP_Tritium` |
+| `Product_dtfuel` | `CommunityProducts.CP_FusionCoreFuel` |
+| `Product_plasma` | `CommunityProducts.CP_Plasma` |
+| `Product_Candu_rod` | `CommunityProducts.CP_CanduRod` |
+| `Product_dupic_rod` | `CommunityProducts.CP_DupicRod` |
+| `Product_dupic_spent_fuel` | `CommunityProducts.CP_DupicSpentFuel` |
+| `Product_industrial_isotopes` | `CommunityProducts.CP_IndustrialIsotopes` |
+| `Product_depleted_fission_products` | `CommunityProducts.CP_DepletedFissionProducts` |
+| `Product_medical_supplies_4` | `CommunityProducts.CP_MedicalSupplies4` |
 
 **Back up your save before loading it with this version.**
 
-While a save loads, the mod temporarily redirects each of these old IDs to the Community Products product, so what is already in pipes, tanks, storages, machine buffers and reactors carries over (see `Source/Data/LegacyProductMigration.cs`). The game has no supported way to rename a product, so this reaches into a private field of the prototype database; if a game update changes that field, the mod writes a warning in the game log and these four products are not carried over. The save is written back with the new IDs the next time it is saved.
+While a save loads, the mod temporarily redirects each of these old IDs to the Community Products product, so what is already in pipes, tanks, storages, machine buffers and reactors carries over (see `Source/Data/LegacyProductMigration.cs`). The game has no supported way to rename a product, so this reaches into a private field of the prototype database; if a game update changes that field, the mod writes a warning in the game log and these 12 products are not carried over. The save is written back with the new IDs the next time it is saved.
 
 A save made without Community Products does not list it as a mod of the save. If the game unticks Fusion Horizon in the save's **Mods & DLCs** screen, load Community Products in the game session first:
 
@@ -99,7 +107,7 @@ A save made without Community Products does not list it as a mod of the save. If
 3. Without closing the game, return to the main menu and load the old save. In its **Mods & DLCs** screen, check that Fusion Horizon and Community Products are both ticked.
 4. Save the game. The save now lists Community Products and loads normally from then on.
 
-These steps follow those of Geology & Reservoir Engineering, tested in game there; for Fusion Horizon they are not yet tested in game. Mods that referenced these four old IDs should switch to the Community Products IDs.
+These steps follow those of Geology & Reservoir Engineering, tested in game there; for Fusion Horizon they are not yet tested in game. Mods that referenced these old IDs should switch to the Community Products IDs.
 
 ## Localization
 

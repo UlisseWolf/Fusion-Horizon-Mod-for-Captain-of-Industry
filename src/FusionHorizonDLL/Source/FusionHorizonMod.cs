@@ -10,9 +10,9 @@ namespace FusionHorizon;
 /// <summary>
 /// Entry point of the mod: the game creates the class named in <c>primary_mod_class_name</c> of
 /// <c>manifest.json</c>. The mod registers prototypes through the public
-/// <see cref="ProtoRegistrator"/>, using four products of Community Products (a required
+/// <see cref="ProtoRegistrator"/>, using 12 products of Community Products (a required
 /// dependency). It has no services, no saved state of its own and no Harmony patch. Its only
-/// reflection is <see cref="LegacyProductMigration"/>, which loads those four products
+/// reflection is <see cref="LegacyProductMigration"/>, which loads those 12 products
 /// from saves made with 0.3.0 or earlier.
 /// </summary>
 public sealed class FusionHorizonMod : IMod {

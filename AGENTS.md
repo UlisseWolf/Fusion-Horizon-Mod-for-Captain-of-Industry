@@ -9,9 +9,9 @@ only registers prototypes through `ProtoRegistrator`: it has no services, no
 saved state of its own and no Harmony patch. Its only reflection is
 `Source/Data/LegacyProductMigration.cs`, which loads the shared products of 0.3.0 saves.
 It requires the mods `worldgen-plus-plus`, `recipes-plus-plus` and
-`CommunityProducts`, and calls none of their code. Heavy Water, Deuterium, Tritium
-and Helium are registered by Community Products (`CommunityProducts.CP_*`); the
-other 15 products by this mod.
+`CommunityProducts`, and calls none of their code. 12 of its products are
+registered by Community Products (`CommunityProducts.CP_*`), the other seven, all
+intermediates, by this mod (`Source/ModIDs.Products.cs` lists both).
 
 These rules come from
 [Geology & Reservoir Engineering](https://github.com/UlisseWolf/Geology-Reservoir-Engineering-Captain-of-Industry),
@@ -105,7 +105,7 @@ rules yet.
 - **Look up before use.** Prototypes of the base game and of other mods are
   looked up through `Source/Data/ProtoLookup.cs`, or listed in a `RecipeSpec` or
   `ResearchSpec`, which skip only what is missing and log a warning. Use
-  `GetOrThrow` only for this mod's own prototypes and for the four Community
+  `GetOrThrow` only for this mod's own prototypes and for the Community
   Products products in `ModIDs.Products`, which `Source/Data/SharedProducts.cs` checks
   before anything is registered.
 - **Game versions.** In `manifest.json`, `max_verified_game_version` records the
@@ -385,11 +385,11 @@ when a gap is closed. Several need a decision from your human first.
   to be wrong.
 - **`can_remove_from_saved_game: true`** in `manifest.json` was never verified: a
   save that contains this mod's buildings and products may not load without it.
-- **Game meshes in the product models.** The models of the seven unit products
-  (`AssetBundles/`, `Assets/FusionHorizon/RawMeshSource/`) contain copies of the
+- **Game meshes in the product models.** The product models in
+  `AssetBundles/` and `Assets/FusionHorizon/RawMeshSource/` contain copies of the
   game's Barrel, Puck, Box and Asteroid booster parts meshes, against section 5.2.
-  Referencing the game's own mesh families instead needs new asset bundles, built
-  in Unity.
+  Only the Plasma Module's is still used; the others are leftovers of products now in
+  Community Products. Removing them needs new asset bundles, built in Unity.
 - **Built files in `old/`.** `old/Fusion_Horizon/CustomAssetPack.dll` and `.pdb`
   were committed before the rule on binaries.
 - **Prototype IDs without the mod prefix.** The game (0.8.8) warns that string IDs

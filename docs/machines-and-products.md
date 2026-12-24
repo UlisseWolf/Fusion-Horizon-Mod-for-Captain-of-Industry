@@ -18,14 +18,16 @@ not shift. Defined in `Source/Data/MachineData.cs`.
 
 ## Products with special behaviour
 
-Heavy Water, Deuterium, Tritium and Helium are registered by Community Products
-(`CommunityProducts.CP_*` IDs), with the same names, icons, colors and storage rules as in 0.3.0:
-any nuclear, fusion or cryogenics mod can make or use them. The other 15 products are
-intermediates or end products of this mod's own chains, so they stay here, in
-`Source/Data/ProductData.cs`, with the IDs, icons and models of 0.3.0. One of them moves to
-Community Products only when another mod asks to share it.
+Community Products registers 12 of the products (`CommunityProducts.CP_*` IDs, listed in
+`Source/ModIDs.Products.cs`), with the same names, icons, colors, radioactivity and belt quantity
+as in 0.3.0. Their cargo models use the game's own mesh families (Barrel, Puck, Box) with this
+mod's albedo maps, a flat normal map and a matte surface. The other seven products are pure
+intermediates of this mod's chains, so they stay in `Source/Data/ProductData.cs`, with the IDs,
+icons and models of 0.3.0. One of them moves to Community Products only when another mod asks to
+share it.
 
-The products below are all registered by this mod.
+The products below come from Community Products. This mod adds the healthcare values and the
+decay to them, in `Source/Data/ProductData.cs`.
 
 | Product | Value | Source |
 |---|---|---|

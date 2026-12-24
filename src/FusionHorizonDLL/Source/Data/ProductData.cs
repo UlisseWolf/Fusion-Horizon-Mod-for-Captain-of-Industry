@@ -9,10 +9,10 @@ using Mafi.Core.Prototypes;
 namespace FusionHorizon.Data;
 
 /// <summary>
-/// Registers the 15 products that only this mod's chains use: fluids for pipes and tanks
-/// (<see cref="FluidProductProto"/>) and unit products for belts (<see cref="CountableProductProto"/>).
-/// Heavy Water, Deuterium, Tritium and Helium are not here: Community Products registers them, so
-/// that other mods can use them too (<see cref="SharedProducts"/>).
+/// Registers the seven intermediates that only this mod's chains use: fluids for pipes
+/// (<see cref="FluidProductProto"/>) and a unit product for belts (<see cref="CountableProductProto"/>).
+/// Community Products registers the other 12 products, so that other mods can use them too
+/// (<see cref="ModIDs.Products"/>, <see cref="SharedProducts"/>).
 ///
 /// English texts are written here; the game reads the other languages from
 /// <c>Translations/&lt;lang&gt;.json</c> under the IDs <c>&lt;protoId&gt;__name</c> and
@@ -23,10 +23,12 @@ namespace FusionHorizon.Data;
 ///    <see cref="MedicalSuppliesParam"/>;
 ///  - the Radioactive Waste Storage turns a product with a <see cref="RadioactiveWasteParam"/> into
 ///    another one after some years. It stores any storable product with radioactivity above zero.
+/// Community Products leaves rules like these to the mods that use its products, so this mod adds
+/// both parameters to the Community Products prototypes, with the same values as in 0.3.0.
 ///
 /// Products are registered in a fixed order: keep it, and add new ones at the end of their group.
 /// Confidence: verified (every value is the one compared with version 0.3.0 on game 0.8.9, before
-/// four of the products moved to Community Products). Not yet tested in game together with
+/// 12 of the products moved to Community Products). Not yet tested in game together with
 /// Community Products.
 /// </summary>
 internal class ProductData : IModData {
@@ -34,14 +36,8 @@ internal class ProductData : IModData {
 	private const string ICONS_DIR = "Assets/FusionHorizon/ProductIcons/";
 	private const string MODELS_DIR = "Assets/FusionHorizon/Model/";
 
-	/// <summary>Units carried together on a belt, the same for all the mod's unit products.</summary>
+	/// <summary>Units carried together on a belt, the same as the shared unit products.</summary>
 	private static readonly Quantity MAX_QUANTITY_ON_BELT = new(3);
-
-	/// <summary>Same as vanilla Spent Fuel.</summary>
-	private const int SPENT_FUEL_RADIOACTIVITY = 2;
-
-	/// <summary>Same as vanilla Fission Product.</summary>
-	private const int FISSION_PRODUCT_RADIOACTIVITY = 6;
 
 	/// <summary>Half of vanilla Fission Product's 100 years: the caesium and strontium are gone.</summary>
 	private const int DEPLETED_FISSION_PRODUCTS_YEARS_TO_DECAY = 50;
@@ -91,14 +87,6 @@ internal class ProductData : IModData {
 			icon: "HeliumHigh", isStorable: false, canBeDiscarded: false,
 			color: new ColorRgba(138, 156, 160), pipeColor: new ColorRgba(71, 149, 154), pipeAccentColor: new ColorRgba(245, 177, 134));
 
-		addFluid(db, ModIDs.Products.DtFuel, "Fusion Core Fuel",
-			"Fusion Core Fuel is an advanced fuel for fusion reactors, consisting of an optimized " +
-			"mixture of deuterium and tritium. It provides high energy density and enables highly " +
-			"efficient fusion reactions, serving as the foundation for next-generation energy " +
-			"systems.",
-			icon: "DTFuel", isStorable: true, canBeDiscarded: false,
-			color: new ColorRgba(141, 63, 227), pipeColor: new ColorRgba(58, 95, 138), pipeAccentColor: new ColorRgba(252, 196, 255));
-
 		addFluid(db, ModIDs.Products.PlasmaDirty, "Plasma Dirty",
 			"An ionized fluid extracted from a fusion reactor, containing gaseous impurities such as " +
 			"deuterium, helium, and tritium. The mixture exhibits unstable behavior and irregular " +
@@ -113,71 +101,15 @@ internal class ProductData : IModData {
 			"further refining step before it can be used in non-nuclear industrial processes.",
 			icon: "PlasmaRefined", isStorable: false, canBeDiscarded: false,
 			color: new ColorRgba(185, 0, 222), pipeColor: new ColorRgba(95, 143, 212), pipeAccentColor: new ColorRgba(0, 62, 157));
-
-		addFluid(db, ModIDs.Products.Plasma, "Plasma",
-			"Fully purified plasma obtained from the final stage of refining treated plasma. It is " +
-			"free of impurities and has a stable composition, making it suitable for use in advanced " +
-			"industrial processes.",
-			icon: "Plasma", isStorable: true, canBeDiscarded: true,
-			color: new ColorRgba(226, 88, 255), pipeColor: new ColorRgba(163, 0, 163), pipeAccentColor: new ColorRgba(255, 133, 169));
 	}
 
 	private static void registerUnitProducts(ProtosDb db) {
-		addUnit(db, ModIDs.Products.CanduRod, "CANDU Rod",
-			"A CANDU fuel rod consisting of compacted uranium-bearing material enclosed in a sturdy " +
-			"steel cladding, ready for use in heavy-water reactors.",
-			prefab: "CanduRod_Final", icon: "CANDURod_Icon");
-
-		// Made from vanilla Spent Fuel; only CANDU II and III burn it (see ReactorData).
-		addUnit(db, ModIDs.Products.DupicRod, "DUPIC Rod",
-			"A fuel rod fabricated directly from spent light-water-reactor fuel via the OREOX " +
-			"process — repeated oxidation/reduction cycles that mechanically pulverize and re-sinter " +
-			"the spent fuel into new pellets, without ever chemically separating out plutonium. " +
-			"Still fissile enough for a heavy-water-moderated CANDU reactor, though less refined " +
-			"than dedicated CANDU or MOX rods. Usable only in CANDU II and CANDU III reactors.",
-			prefab: "DupicRod_Final", icon: "DUPICRod_Icon");
-
-		// Not vanilla Spent Fuel, so that it cannot go back into DUPIC rod reprocessing: its only use
-		// is Blanket Fuel for the Fast Breeder Reactor.
-		addUnit(db, ModIDs.Products.DupicSpentFuel, "DUPIC Spent Fuel",
-			"Spent fuel discharged from a DUPIC Rod burned in a CANDU II or III reactor. Having " +
-			"already been irradiated once in a light-water reactor before being refabricated into a " +
-			"DUPIC Rod, its isotopic composition is too degraded for the simple mechanical OREOX " +
-			"process to recycle a second time — it can no longer be reprocessed back into more DUPIC " +
-			"Rods. It can still be reprocessed into Blanket Fuel for a Fast Breeder Reactor's " +
-			"breeding blanket, same as regular Spent Fuel or Spent MOX.",
-			prefab: "DupicSpentFuel", icon: "DupicSpentFuel_Icon", radioactivity: SPENT_FUEL_RADIOACTIVITY);
-
-		// Radioactive, but without a RadioactiveWasteParam: it is a product to use, and must not decay
-		// into something else while it is stored.
-		addUnit(db, ModIDs.Products.IndustrialIsotopes, "Industrial Isotopes",
-			"A refined mix of fission platinum-group metals (ruthenium, rhodium, palladium) and " +
-			"sealed radioactive sources (caesium-137, strontium-90), separated out from Fission " +
-			"Products. Stable and safe to store and transport as-is, unlike short-lived medical " +
-			"isotopes such as technetium-99m. Used in advanced medical supply manufacturing.",
-			prefab: "IndustrialIsotopes_Final", icon: "IndustrialIsotopes_Icon", radioactivity: SPENT_FUEL_RADIOACTIVITY);
-
-		// Not vanilla Fission Product, so that it cannot be separated a second time.
-		addUnit(db, ModIDs.Products.DepletedFissionProducts, "Depleted Fission Products",
-			"The residual mix left over after Industrial Isotopes have been separated out of Fission " +
-			"Products. Having lost its caesium-137/strontium-90 fraction — the isotopes that " +
-			"dominate activity on a human timescale — it becomes safe to dispose of somewhat sooner " +
-			"than untreated Fission Products, but must still be kept in radioactive waste storage " +
-			"until it decays.",
-			prefab: "DepletedFissionProducts_Final", icon: "DepletedFissionProducts_Icon", radioactivity: FISSION_PRODUCT_RADIOACTIVITY);
-
 		// Turns Plasma, a fluid, into a unit product that the assembly plants can take.
 		addUnit(db, ModIDs.Products.PlasmaModule, "Plasma Module",
 			"A sealed glass-encased cartridge containing refined plasma, built to power advanced " +
 			"medical equipment such as plasma scalpels and sterilization systems — plasma medicine " +
 			"devices use sealed modules like this rather than raw plasma directly.",
 			prefab: "PlasmaModule_Final", icon: "PlasmaModule_Icon");
-
-		addUnit(db, ModIDs.Products.MedicalSupplies4, "Medical Supplies IV",
-			"The most advanced tier of medical supplies, combining Industrial Isotopes for nuclear " +
-			"medicine (diagnostics, radiotherapy) with Plasma Modules for advanced plasma-based " +
-			"medical equipment such as plasma scalpels and sterilization systems.",
-			prefab: "MedicalSupplies4_Final", icon: "MedicalSupplies4_Icon");
 	}
 
 	private static void addDecayOfDepletedFissionProducts(ProtosDb db) {
@@ -216,14 +148,13 @@ internal class ProductData : IModData {
 	}
 
 	private static void addUnit(
-			ProtosDb db, ProductProto.ID id, string name, string description, string prefab, string icon,
-			int radioactivity = 0) {
+			ProtosDb db, ProductProto.ID id, string name, string description, string prefab, string icon) {
 		db.Add(new CountableProductProto(
 			id: id,
 			strings: Proto.CreateStr(id, name, description),
 			maxQuantityPerTransportedProduct: MAX_QUANTITY_ON_BELT,
 			isStorable: true,
-			radioactivity: radioactivity,
+			radioactivity: 0,
 			isWaste: false,
 			graphics: new CountableProductProto.Gfx(
 				prefabPath: MODELS_DIR + prefab + ".prefab",
