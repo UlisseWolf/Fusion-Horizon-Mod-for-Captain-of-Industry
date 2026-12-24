@@ -9,20 +9,23 @@ sets the same version in `src/FusionHorizonDLL/manifest.json`.
 ### Changed
 
 - The mod needs Captain of Industry 0.8.9 or later (`min_game_version` and
-  `max_verified_game_version` in `manifest.json`). It is built and its
-  prototypes are checked against the 0.8.9 assemblies, and Community Products
+  `max_verified_game_version` in `manifest.json`). Community Products
   0.2.1, which it now requires, was checked only on 0.8.9.
-- The mod's 19 products now come from [Community Products](https://github.com/UlisseWolf/CoI_CommunityProducts)
+- 12 products now come from
+  [Community Products](https://github.com/UlisseWolf/CoI_CommunityProducts)
   0.2.1 (`CommunityProducts.CP_*`), a new required dependency, so other mods can
-  use the same products. Names, icons, colors, radioactivity, belt quantity, the
-  healthcare values of Medical Supplies IV and the decay of Depleted Fission
-  Products are unchanged. Their cargo models use the same meshes, which are the
-  game's own Barrel, Puck, Box and Asteroid booster parts meshes, and the same
-  albedo maps, with a flat normal map and a matte surface, instead of this mod's
-  prefabs. Saves from 0.3.0 load the old product IDs as the new ones (see the
-  README, *Migrating from 0.3.0*). The mod no longer ships asset bundles.
+  use the same products: Heavy Water, Deuterium, Tritium, Helium, Fusion Core
+  Fuel, Plasma, CANDU Rod, DUPIC Rod, DUPIC Spent Fuel, Industrial Isotopes,
+  Depleted Fission Products and Medical Supplies IV. Names, icons, colors,
+  radioactivity, belt quantity, healthcare values and decay are unchanged. The
+  cargo models of the six unit products use the game's own meshes with the same
+  albedo maps, a flat normal map and a matte surface, instead of this mod's
+  prefabs. Saves from 0.3.0 load the 12 old product IDs as the new ones (see the
+  README, *Migrating from 0.3.0*). The mod's other seven products are
+  unchanged, apart from one corrected description (see *Fixed*).
 - The mod's code was rewritten to follow the new `AGENTS.md`. Products, machines,
-  reactors, recipes, research, costs and IDs are the same as in 0.3.0.
+  reactors, recipes, research, costs and IDs are the same as in 0.3.0, except the
+  12 product IDs above.
 - When a game or Recipes++ update removes a prototype the mod uses, the mod now
   loads without the recipe, fuel or research link that needs it and writes a
   warning in the game log. Before, the whole mod failed to load.

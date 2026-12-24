@@ -10,8 +10,8 @@
   placeholders; no file keeps such an ID that the code no longer uses.
 
 - No text is empty.
-- Every machine and research prototype in Source/ModIDs.*.cs has its <id>__name
-  and <id>__desc (products are in Community Products); a
+- Every prototype in Source/ModIDs.*.cs has its <id>__name and <id>__desc, except
+  the products registered by Community Products, which ships their texts; a
   recipe only its <id>__desc, and only if its RecipeSpec has a description.
 
 Limits: the check cannot see that an English text changed; Loc.Str IDs must be written as a plain string
@@ -31,6 +31,7 @@ GAME_LANGUAGES = {
 }
 MOD_DIR = "src/FusionHorizonDLL"
 MOD_PREFIX = "Fusion_Horizon."
+SHARED_PREFIX = "CommunityProducts."  # registered and translated by that mod
 PLACEHOLDER = re.compile(r"\{\d+\}")
 
 
@@ -79,9 +80,10 @@ def prototype_strings(root: pathlib.Path) -> set:
     """String IDs the game builds for this mod's own prototypes."""
     recipes_with_text = set(RECIPE_WITH_TEXT.findall((root / "Source/Data/RecipesData.cs").read_text(encoding="utf-8-sig")))
     strings = set()
-    # Products are not listed: Community Products registers them and ships their texts.
-    for kind in ("Machines", "Research", "Recipes"):
+    for kind in ("Machines", "Products", "Research", "Recipes"):
         for name, proto_id in PROTO_ID.findall((root / f"Source/ModIDs.{kind}.cs").read_text(encoding="utf-8-sig")):
+            if proto_id.startswith(SHARED_PREFIX):
+                continue
             if kind != "Recipes":
                 strings |= {f"{proto_id}__name", f"{proto_id}__desc"}
             elif name in recipes_with_text:
