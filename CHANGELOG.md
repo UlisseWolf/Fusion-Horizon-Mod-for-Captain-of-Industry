@@ -9,8 +9,7 @@ sets the same version in `src/FusionHorizonDLL/manifest.json`.
 ### Changed
 
 - The mod needs Captain of Industry 0.8.9 or later (`min_game_version` and
-  `max_verified_game_version` in `manifest.json`). It is built and its
-  prototypes are checked against the 0.8.9 assemblies, and Community Products
+  `max_verified_game_version` in `manifest.json`). Community Products
   0.2.1, which it now requires, was checked only on 0.8.9.
 - Heavy Water, Deuterium, Tritium and Helium now come from
   [Community Products](https://github.com/UlisseWolf/CoI_CommunityProducts)
