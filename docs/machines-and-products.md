@@ -18,12 +18,14 @@ not shift. Defined in `Source/Data/MachineData.cs`.
 
 ## Products with special behaviour
 
-The products are registered by Community Products (`CommunityProducts.CP_*` IDs, see
-`Source/ModIDs.Products.cs`), with the same names, icons, colors, radioactivity and belt quantity
-as in 0.3.0. Their cargo models use the game's own mesh families (Barrel, Puck, Box) and the
-meshes of vanilla Asteroid booster parts, the same meshes Fusion Horizon's prefabs had copied from
-the game files, with the same albedo maps, a flat normal map and a matte surface. The two
-game rules below are added by this mod in `Source/Data/ProductData.cs`.
+Heavy Water, Deuterium, Tritium and Helium are registered by Community Products
+(`CommunityProducts.CP_*` IDs), with the same names, icons, colors and storage rules as in 0.3.0:
+any nuclear, fusion or cryogenics mod can make or use them. The other 15 products are
+intermediates or end products of this mod's own chains, so they stay here, in
+`Source/Data/ProductData.cs`, with the IDs, icons and models of 0.3.0. One of them moves to
+Community Products only when another mod asks to share it.
+
+The products below are all registered by this mod.
 
 | Product | Value | Source |
 |---|---|---|

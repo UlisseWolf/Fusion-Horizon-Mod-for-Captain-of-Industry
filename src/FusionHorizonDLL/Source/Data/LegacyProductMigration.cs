@@ -8,9 +8,10 @@ using Mafi.Core.Prototypes;
 namespace FusionHorizon.Data;
 
 /// <summary>
-/// Lets saves made with version 0.3.0 and earlier, when this mod registered its products under its
-/// own IDs (<c>Product_heavy_water</c> and so on), load with the Community Products products that
-/// replaced them (<see cref="ModIDs.LegacyProducts"/>).
+/// Lets saves made with version 0.3.0 and earlier, when this mod registered Heavy Water,
+/// Deuterium, Tritium and Helium under its own IDs (<c>Product_heavy_water</c> and so on), load with
+/// the Community Products products that replaced them (<see cref="ModIDs.LegacyProducts"/>). The mod's
+/// other products keep their IDs and need no migration.
 ///
 /// A save stores every prototype reference (pipe, tank and storage contents, machine and reactor
 /// buffers, the product slim-ID table, unlocked protos, and so on) as the prototype's string ID, and

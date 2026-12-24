@@ -10,10 +10,10 @@ namespace FusionHorizon;
 /// <summary>
 /// Entry point of the mod: the game creates the class named in <c>primary_mod_class_name</c> of
 /// <c>manifest.json</c>. The mod registers prototypes through the public
-/// <see cref="ProtoRegistrator"/>, using the products of Community Products (a required
+/// <see cref="ProtoRegistrator"/>, using four products of Community Products (a required
 /// dependency). It has no services, no saved state of its own and no Harmony patch. Its only
-/// reflection is <see cref="LegacyProductMigration"/>, which loads the products of saves made with
-/// 0.3.0 or earlier.
+/// reflection is <see cref="LegacyProductMigration"/>, which loads those four products
+/// from saves made with 0.3.0 or earlier.
 /// </summary>
 public sealed class FusionHorizonMod : IMod {
 
@@ -36,7 +36,8 @@ public sealed class FusionHorizonMod : IMod {
 
 	/// <summary>
 	/// The order matters: recipes look up products and machines, research looks up all the others.
-	/// Everything needs the Community Products products, so nothing is registered without them.
+	/// The reactors and most recipes need the Community Products products, so nothing is registered
+	/// without them.
 	/// </summary>
 	public void RegisterPrototypes(ProtoRegistrator registrator) {
 		Log.Info($"{LOG_PREFIX} Registering prototypes");
