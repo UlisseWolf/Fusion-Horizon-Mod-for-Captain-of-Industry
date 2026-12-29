@@ -45,6 +45,7 @@ internal static class Program {
 	public static int Main() {
 		var runner = new TestRunner();
 		RecipeAvailabilityTests.Register(runner);
+		BuildingPaintTests.Register(runner);
 		return runner.RunAll() == 0 ? 0 : 1;
 	}
 }

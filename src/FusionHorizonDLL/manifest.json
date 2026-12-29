@@ -3,12 +3,13 @@
   "display_name": "Fusion Horizon",
   "version": "0.4.0",
   "description_short": "Fusion Horizon is a mod that allows you to unlock nuclear fusion and related future technologies",
-  "description_long": "",
+  "description_long": "CANDU heavy-water reactors, DUPIC fuel reprocessing, isotope separation and a working fusion reactor with its deuterium, tritium, helium and plasma chain.\n\nUpdating a 0.3.0 save: back it up first. Install Community Products and Procedural Research Tree (both required), start a new game with this mod and its dependencies enabled, return to the main menu without closing the game, then load the old save, check in its Mods & DLCs screen that this mod and its dependencies are ticked, and save. Details in the README, 'Migrating from 0.3.0'.",
   "authors": "Ulisse Wolf",
   "mod_dependencies": [
     "worldgen-plus-plus",
     "recipes-plus-plus",
-    "CommunityProducts >= 0.2.1"
+    "CommunityProducts >= 0.2.1",
+    "procedural-research-tree >= 1.1.2"
   ],
   "optional_mod_dependencies": [],
   "incompatible_mods": [],

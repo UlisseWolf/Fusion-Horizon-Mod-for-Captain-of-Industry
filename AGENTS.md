@@ -5,11 +5,13 @@ mod for **Captain of Industry 0.8.9 or newer**. The mod adds the CANDU line of
 heavy-water fission reactors, DUPIC fuel reprocessing, isotope separation, a
 fusion reactor with its deuterium, tritium, helium and plasma chain, a plasma
 incinerator and Medical Supplies IV. It is loaded by the game as an `IMod` and
-only registers prototypes through `ProtoRegistrator`: it has no services, no
+registers prototypes through `ProtoRegistrator`. Its only service is
+`Source/Visuals/BuildingPainter.cs`, which colours the CANDU models: it has no
 saved state of its own and no Harmony patch. Its only reflection is
 `Source/Data/LegacyProductMigration.cs`, which loads the shared products of 0.3.0 saves.
-It requires the mods `worldgen-plus-plus`, `recipes-plus-plus` and
-`CommunityProducts`, and calls none of their code. 12 of its products are
+It requires the mods `worldgen-plus-plus`, `recipes-plus-plus`,
+`CommunityProducts` and `procedural-research-tree`, and calls none of their
+code. 12 of its products are
 registered by Community Products (`CommunityProducts.CP_*`), the other seven, all
 intermediates, by this mod (`Source/ModIDs.Products.cs` lists both).
 
@@ -35,7 +37,7 @@ rules yet.
 
 - The mod builds with the **.NET SDK** (`dotnet build -c Release`), targeting
   .NET Framework 4.8, against the game's own assemblies `Mafi.dll`,
-  `Mafi.Core.dll` and `Mafi.Base.dll` in
+  `Mafi.Core.dll`, `Mafi.Base.dll` and `Mafi.Unity.dll`, and two of Unity's, in
   `<game>/Captain of Industry_Data/Managed`. Run it in `src/FusionHorizonDLL`. Point `COI_ROOT` at the game
   install, or set `GameDir` in an `Options.user` file.
 - The game assemblies are **not redistributable**: never commit them, never
@@ -121,8 +123,8 @@ rules yet.
   of its own; if it ever does, never add, remove or reorder serialized fields
   without a versioned migration that reads old saves.
 - **No new dependencies** (mods, libraries, packages) without your human's
-  explicit approval. `worldgen-plus-plus`, `recipes-plus-plus` and
-  `CommunityProducts` are approved. A
+  explicit approval. `worldgen-plus-plus`, `recipes-plus-plus`,
+  `CommunityProducts` and `procedural-research-tree` are approved. A
   required dependency added after a release can block saves made without it: add
   one only together with tested instructions for players (README, manifest
   description, CHANGELOG).
@@ -270,7 +272,8 @@ credit.
 Follow what the repository already does:
 
 - **One area per folder** under `Source/`: `Data/` registers prototypes and
-  holds the lookups they need, `Logic/` holds game-independent rules. Entities
+  holds the lookups they need, `Logic/` holds game-independent rules, `Visuals/`
+  colours and icons. Entities
   and services, if the mod gets any, go in `Runtime/`, additions to the game's
   windows in `Ui/`.
 - **A header comment at the top of each class** that explains the game

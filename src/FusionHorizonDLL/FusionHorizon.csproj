@@ -54,6 +54,10 @@
     <GameAssembly Include="Mafi" />
     <GameAssembly Include="Mafi.Core" />
     <GameAssembly Include="Mafi.Base" />
+    <!-- Colours and icons of the CANDU reactors (Source/Visuals). -->
+    <GameAssembly Include="Mafi.Unity" />
+    <GameAssembly Include="UnityEngine.CoreModule" />
+    <GameAssembly Include="UnityEngine.AnimationModule" />
   </ItemGroup>
 
   <!-- Scaffolding for referencing game data/DLLs. -->

@@ -7,6 +7,7 @@ right and has a reason"), and the game code it relies on.
 |---|---|
 | [reactors.md](reactors.md) | CANDU I to III and the fusion reactor |
 | [machines-and-products.md](machines-and-products.md) | The three machines, and the products with special behaviour |
+| [building-looks.md](building-looks.md) | Colours, menu icons and moving parts of the buildings |
 | [recipes.md](recipes.md) | Every recipe |
 | [research-tree.md](research-tree.md) | Research nodes |
 | [game-members.md](game-members.md) | Game members the mod relies on, with their confidence |

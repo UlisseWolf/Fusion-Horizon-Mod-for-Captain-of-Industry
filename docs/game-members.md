@@ -1,6 +1,7 @@
 # Game members the mod relies on
 
-The mod uses no Harmony patch. Its only reflection is `ProtosDb.m_protoById`, below.
+The mod uses no Harmony patch. Its only reflection is `ProtosDb.m_protoById`, below. The members used
+for colours and icons are in [building-looks.md](building-looks.md).
 
 | Member (game 0.8.9) | Used by | Confidence |
 |---|---|---|

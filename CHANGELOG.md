@@ -8,6 +8,8 @@ sets the same version in `src/FusionHorizonDLL/manifest.json`.
 
 ### Changed
 
+- The mod requires `procedural-research-tree` 1.1.2 or later. For a save made without it, follow
+  the steps in the README, *Migrating from 0.3.0*.
 - The mod needs Captain of Industry 0.8.9 or later (`min_game_version` and
   `max_verified_game_version` in `manifest.json`). Community Products
   0.2.1, which it now requires, was checked only on 0.8.9.
@@ -44,6 +46,11 @@ sets the same version in `src/FusionHorizonDLL/manifest.json`.
 
 ### Added
 
+- All seven buildings have an icon in the build menu instead of the "Coming soon" picture.
+- CANDU I and II have their own colours, on the building and on its icon: green and blue. CANDU III
+  keeps the look of the vanilla Nuclear reactor II for now.
+- A line in the game log about the moving parts of CANDU I and II, to find out why they were
+  reported not to move (see `docs/building-looks.md`).
 - 14 machine-translated languages: Catalan, Czech, Dutch, Estonian, Hungarian,
   Japanese, Korean, Norwegian Bokmål, Polish, Swedish, Turkish, Ukrainian,
   Simplified and Traditional Chinese. The mod now covers all 22 languages of the
