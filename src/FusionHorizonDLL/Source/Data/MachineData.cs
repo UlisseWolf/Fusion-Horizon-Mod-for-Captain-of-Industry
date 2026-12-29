@@ -35,6 +35,7 @@ internal class MachineData : IModData {
 			"substances involved.",
 			Ids.ToolbarCategories.Water,
 			"Assets/Base/Machines/Water/ThermalDesalinator.prefab",
+			Ids.Machines.ThermalDesalinator,
 			"A@>[3][3][3][3][3][3][3][3][3][3][3]>@W",
 			"   [3][3][3][3][3][3][3][4][3][3][3]   ",
 			"   [4][4][4][4][4][4][4][4][4][4][3]>@X",
@@ -52,6 +53,7 @@ internal class MachineData : IModData {
 			"the plasma, no pollution is generated, only slag from inorganic waste.",
 			Ids.ToolbarCategories.Waste_Solid,
 			"Assets/Base/Machines/Waste/IncinerationPlant.prefab",
+			Ids.Machines.IncinerationPlant,
 			"   [2][2][2][5][5][5][8][8][8][8][8][8][8][6]   ",
 			"C@>[2][2][2][5][5][5][8][8][8][8][8][8][8][6]>@Y",
 			"   [2][2][2][5][5][5][8][8][8][8][8][8][8][6]   ",
@@ -70,6 +72,7 @@ internal class MachineData : IModData {
 			"coolant loop into pure Tritium and Super-Pressurized Heavy Water, ready to be reused.",
 			Ids.ToolbarCategories.Power_Nuclear,
 			"Assets/Base/Machines/Water/ElectrolyzerT2.prefab",
+			Ids.Machines.ElectrolyzerT2,
 			"   [3][3][3][3][3][3][3][3]   ",
 			"   [3][3][3][3][3][3][3][3]>@X",
 			"A@>[3][3][3][3][3][3][3][3]   ",
@@ -79,13 +82,14 @@ internal class MachineData : IModData {
 
 	private static void addMachine(
 			ProtoRegistrator registrator, MachineProto.ID id, string name, string description,
-			Proto.ID category, string prefabPath, params string[] layout) {
+			Proto.ID category, string prefabPath, MachineProto.ID vanillaMachine, params string[] layout) {
 		registrator.MachineProtoBuilder
 			.Start(name, id)
 			.Description(description)
 			.SetCategories(category)
 			.SetLayout(layout)
 			.SetPrefabPath(prefabPath)
+			.SetCustomIconPath(BuildingIconPaths.Vanilla(vanillaMachine))
 			.BuildAndAdd();
 	}
 }

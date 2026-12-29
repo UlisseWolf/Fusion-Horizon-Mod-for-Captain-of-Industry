@@ -89,6 +89,7 @@ internal class ReactorData : IModData {
 			ReactorLayouts.ParseCanduT1(registrator),
 			Costs.Buildings.NuclearReactor.MapToEntityCosts(registrator),
 			prefabPath: "Assets/Base/Buildings/NuclearReactors/NuclearReactorT1.prefab",
+			iconPath: BuildingIconPaths.Repainted(ModIDs.Machines.CanduReactorT1),
 			maxPowerLevel: 3,
 			fuelCapacity: 40,
 			minFuelToOperate: 16,
@@ -109,6 +110,7 @@ internal class ReactorData : IModData {
 			ReactorLayouts.ParseCanduT2(registrator),
 			Costs.Buildings.NuclearReactorT2.MapToEntityCosts(registrator),
 			prefabPath: "Assets/Base/Buildings/NuclearReactors/NuclearReactorT2.prefab",
+			iconPath: BuildingIconPaths.Repainted(ModIDs.Machines.CanduReactorT2),
 			maxPowerLevel: 4,
 			fuelCapacity: 40,
 			minFuelToOperate: 16,
@@ -137,6 +139,7 @@ internal class ReactorData : IModData {
 			ReactorLayouts.ParseCanduT2(registrator),
 			Costs.Buildings.NuclearReactorT2.MapToEntityCosts(registrator),
 			prefabPath: "Assets/Base/Buildings/NuclearReactors/NuclearReactorT2.prefab",
+			iconPath: BuildingIconPaths.Vanilla(Ids.Buildings.NuclearReactorT2),
 			maxPowerLevel: 4,
 			fuelCapacity: 80,
 			minFuelToOperate: 32,
@@ -168,7 +171,7 @@ internal class ReactorData : IModData {
 
 	private static NuclearReactorProto? tryAddCandu(
 			ProtoRegistrator registrator, StaticEntityProto.ID id, string name, string description,
-			Mafi.Core.Entities.Static.Layout.EntityLayout layout, EntityCosts costs, string prefabPath,
+			Mafi.Core.Entities.Static.Layout.EntityLayout layout, EntityCosts costs, string prefabPath, string iconPath,
 			int maxPowerLevel, int fuelCapacity, int minFuelToOperate, ProductProto loopOut, Computing computing,
 			ImmutableArray<NuclearReactorProto.FuelData> fuels) {
 		if (fuels.IsEmpty) {
@@ -201,7 +204,7 @@ internal class ReactorData : IModData {
 			destroyFuelOnMeltdown: false,
 			computingConsumed: computing,
 			enrichment: Option.None,
-			graphics: createGraphics(registrator, prefabPath, CANDU_FUEL_ICON, CANDU_GLOW)));
+			graphics: createGraphics(registrator, prefabPath, iconPath, CANDU_FUEL_ICON, CANDU_GLOW)));
 	}
 
 	/// <summary>
@@ -251,7 +254,8 @@ internal class ReactorData : IModData {
 			computingConsumed: Computing.FromTFlops(18),
 			enrichment: Option.Some(createPlasmaExtraction(db, dtFuel)),
 			graphics: createGraphics(registrator,
-				"Assets/Base/Buildings/NuclearReactors/FastReactor.prefab", Option<string>.None, FUSION_GLOW)));
+				"Assets/Base/Buildings/NuclearReactors/FastReactor.prefab",
+				BuildingIconPaths.Vanilla(Ids.Buildings.FastBreederReactor), Option<string>.None, FUSION_GLOW)));
 	}
 
 	/// <summary>All numbers are those of the vanilla Fast breeder reactor's enrichment.</summary>
@@ -275,11 +279,13 @@ internal class ReactorData : IModData {
 	/// old <c>ReactorSound.prefab</c> no longer exists.
 	/// </summary>
 	private static NuclearReactorProto.Gfx createGraphics(
-			ProtoRegistrator registrator, string prefabPath, Option<string> fuelIconPath, float maxEmissionIntensity) =>
+			ProtoRegistrator registrator, string prefabPath, string iconPath, Option<string> fuelIconPath,
+			float maxEmissionIntensity) =>
 		new(
 			prefabPath: prefabPath,
 			categories: registrator.GetCategoriesProtos(Ids.ToolbarCategories.Power_Nuclear),
 			soundPrefabPath: Option<string>.None,
 			fuelIconPath: fuelIconPath,
-			maxEmissionIntensity: maxEmissionIntensity);
+			maxEmissionIntensity: maxEmissionIntensity,
+			customIconPath: iconPath);
 }

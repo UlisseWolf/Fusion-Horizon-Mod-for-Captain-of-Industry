@@ -8,7 +8,8 @@
   "mod_dependencies": [
     "worldgen-plus-plus",
     "recipes-plus-plus",
-    "CommunityProducts >= 0.2.1"
+    "CommunityProducts >= 0.2.1",
+    "procedural-research-tree >= 1.1.2"
   ],
   "optional_mod_dependencies": [],
   "incompatible_mods": [],
