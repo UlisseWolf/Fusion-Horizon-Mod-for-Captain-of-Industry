@@ -1,376 +1,297 @@
-﻿using Mafi;
+using System.Linq;
+using FusionHorizon.Logic;
+using Mafi;
+using Mafi.Base;
 using Mafi.Core.Factory.Machines;
+using Mafi.Core.Factory.Recipes;
 using Mafi.Core.Mods;
 using Mafi.Core.Products;
 using Mafi.Core.Prototypes;
 
 namespace FusionHorizon.Data;
 
-// Registers every custom recipe. RecipeProtoBuilder is a two-step API:
-//   1. registrator.RecipeProtoBuilder.Start(recipeId) -> .AddInput(ProductProto,
-//      Quantity, port?) / .AddOutput(...) (resolved ProductProto objects, not IDs) ->
-//      .BuildAndAdd() returns a RecipeBindingBuilder, not the recipe itself.
-//   2. .BindTo(MachineProto machine, Duration duration, multiplier?) on that builder
-//      actually attaches the recipe (with its own duration) to a machine. The same
-//      recipe can be bound to several machine tiers with different durations/
-//      multipliers in one chain (see MedicalSupplies4Assembly below).
-// The `port` argument on AddInput/AddOutput is optional: pass a specific letter to pin
-// an ingredient to one physical port, or omit it to let any port of a matching type
-// accept it (this is what vanilla's own multi-input assembly recipes do, giving the
-// player free choice of which belt feeds which port).
-//
-// Port types are declared per machine layout (see MachineData.cs / vanilla source), and
-// the ASCII symbol used in SetLayout is NOT a reliable indicator of type on its own —
-// two different machines can use the same symbol for different port types. When binding
-// a recipe to an existing machine, check what type each of its ports actually expects
-// (Fluid, Countable/unit-item, Loose material, Molten) before assigning ports, or let
-// the engine auto-resolve by leaving the port argument out.
+/// <summary>
+/// Registers every recipe, on the mod's machines and on base-game ones. Quantities are per cycle and
+/// machine times are in seconds; where each value comes from is written in <c>docs/recipes.md</c>.
+///
+/// The letters are ports of the machine's layout. The layout symbol alone does not tell what a port
+/// accepts in every machine: before giving a letter, look at the recipes that machine already has.
+///
+/// A recipe that needs a prototype the game no longer has is skipped with a warning, by the rules in
+/// <see cref="RecipeAvailability"/>.
+/// Confidence: verified (the registered prototypes were compared with version 0.3.0, game 0.8.9, with
+/// placeholders for the prototypes in <c>ModIDs.External</c>).
+/// </summary>
 internal class RecipesData : IModData {
 
 	public void RegisterData(ProtoRegistrator registrator) {
-		var protosDb = registrator.PrototypesDb;
+		registerHeavyWaterRecipes(registrator);
+		registerDupicRecipes(registrator);
+		registerMedicineRecipes(registrator);
+		registerFusionRecipes(registrator);
+		registerPlasmaIncinerationRecipes(registrator);
+		registerHeliumVenting(registrator);
+		registerFarmingRecipes(registrator);
+	}
 
-		// Small local helpers to resolve a vanilla product/machine proto from its
-		// literal string id, since this mod only has strongly-typed IDs for its own
-		// custom protos (see ModIDs.*.cs).
-		ProductProto P(string id) => protosDb.GetOrThrow<ProductProto>(new ProductProto.ID(id));
-		MachineProto M(string id) => protosDb.GetOrThrow<MachineProto>(new MachineProto.ID(id));
+	/// <summary>Fuel, heavy water and steam of the CANDU reactors.</summary>
+	private static void registerHeavyWaterRecipes(ProtoRegistrator registrator) {
+		add(registrator, new RecipeSpec(ModIDs.Recipes.CanduRod,
+				"An industrial process that compresses yellowcake into a ceramic material and inserts it " +
+				"into a steel cladding, forming a ready-to-use CANDU fuel rod.") {
+			Inputs = { { Ids.Products.Yellowcake, 2, "E" }, { Ids.Products.Steel, 1, "D" } },
+			Outputs = { { ModIDs.Products.CanduRod, 2, "Y" } },
+			Machines = { { Ids.Machines.ChemicalPlant2, 15 } },
+		});
 
-		ProductProto canduRod = protosDb.GetOrThrow<ProductProto>(ModIDs.Products.CanduRod);
-		ProductProto heavyWater = protosDb.GetOrThrow<ProductProto>(ModIDs.Products.HeavyWater);
-		ProductProto heavyWaterHigh = protosDb.GetOrThrow<ProductProto>(ModIDs.Products.HeavyWaterHigh);
-		ProductProto heavyWaterHighTritium = protosDb.GetOrThrow<ProductProto>(ModIDs.Products.HeavyWaterHighTritium);
-		ProductProto heavyWaterSp = protosDb.GetOrThrow<ProductProto>(ModIDs.Products.HeavyWaterSp);
-		ProductProto dupicRod = protosDb.GetOrThrow<ProductProto>(ModIDs.Products.DupicRod);
-		ProductProto dupicSpentFuel = protosDb.GetOrThrow<ProductProto>(ModIDs.Products.DupicSpentFuel);
-		ProductProto industrialIsotopes = protosDb.GetOrThrow<ProductProto>(ModIDs.Products.IndustrialIsotopes);
-		ProductProto depletedFissionProducts = protosDb.GetOrThrow<ProductProto>(ModIDs.Products.DepletedFissionProducts);
-		ProductProto plasmaModule = protosDb.GetOrThrow<ProductProto>(ModIDs.Products.PlasmaModule);
-		ProductProto medicalSupplies4 = protosDb.GetOrThrow<ProductProto>(ModIDs.Products.MedicalSupplies4);
-		ProductProto deuterium = protosDb.GetOrThrow<ProductProto>(ModIDs.Products.Deuterium);
-		ProductProto helium = protosDb.GetOrThrow<ProductProto>(ModIDs.Products.Helium);
-		ProductProto heliumHot = protosDb.GetOrThrow<ProductProto>(ModIDs.Products.HeliumHot);
-		ProductProto tritium = protosDb.GetOrThrow<ProductProto>(ModIDs.Products.Tritium);
-		ProductProto dtFuel = protosDb.GetOrThrow<ProductProto>(ModIDs.Products.DtFuel);
-		ProductProto plasmaDirty = protosDb.GetOrThrow<ProductProto>(ModIDs.Products.PlasmaDirty);
-		ProductProto plasmaRefined = protosDb.GetOrThrow<ProductProto>(ModIDs.Products.PlasmaRefined);
-		ProductProto plasma = protosDb.GetOrThrow<ProductProto>(ModIDs.Products.Plasma);
+		add(registrator, new RecipeSpec(ModIDs.Recipes.HeavyWater,
+				"An isotopic exchange process in which water, high-pressure steam, and acid react to " +
+				"concentrate deuterium. The separation yields heavy water as the enriched fraction and " +
+				"produces sour water as a byproduct to be treated or recycled.") {
+			Inputs = { { Ids.Products.Water, 120, "A" }, { Ids.Products.SteamHi, 40, "B" }, { Ids.Products.Acid, 15, "C" } },
+			Outputs = { { ModIDs.Products.HeavyWater, 100, "X" }, { Ids.Products.SourWater, 75, "Z" } },
+			Machines = { { Ids.Machines.ChemicalPlant2, 30 } },
+		});
 
-		MachineProto heatExchangerCandu = protosDb.GetOrThrow<MachineProto>(ModIDs.Machines.HeatExchangerCandu);
-		MachineProto incinerationPlantT2 = protosDb.GetOrThrow<MachineProto>(ModIDs.Machines.IncinerationPlantT2);
-		MachineProto tritiumSeparator = protosDb.GetOrThrow<MachineProto>(ModIDs.Machines.TritiumSeparator);
-
-		// ------------------------------------------------------------------
-		// CANDU fuel/coolant chain
-		// ------------------------------------------------------------------
-
-		registrator.RecipeProtoBuilder
-			.Start(ModIDs.Recipes.CanduRod)
-			.Description("An industrial process that compresses yellowcake into a ceramic material and " +
-				"inserts it into a steel cladding, forming a ready-to-use CANDU fuel rod.")
-			.AddInput(P("Product_Yellowcake"), new Quantity(2), "E")
-			.AddInput(P("Product_Steel"), new Quantity(1), "D")
-			.AddOutput(canduRod, new Quantity(2), "Y")
-			.BuildAndAdd()
-			.BindTo(M("ChemicalPlant2"), 15.Seconds());
-
-		registrator.RecipeProtoBuilder
-			.Start(ModIDs.Recipes.HeavyWater)
-			.Description("An isotopic exchange process in which water, high-pressure steam, and acid react " +
-				"to concentrate deuterium. The separation yields heavy water as the enriched " +
-				"fraction and produces sour water as a byproduct to be treated or recycled.")
-			.AddInput(P("Product_Water"), new Quantity(120), "A")
-			.AddInput(P("Product_SteamHi"), new Quantity(40), "B")
-			.AddInput(P("Product_Acid"), new Quantity(15), "C")
-			.AddOutput(heavyWater, new Quantity(100), "X")
-			.AddOutput(P("Product_SourWater"), new Quantity(75), "Z")
-			.BuildAndAdd()
-			.BindTo(M("ChemicalPlant2"), 30.Seconds());
-
-		registrator.RecipeProtoBuilder
-			.Start(ModIDs.Recipes.PrimarySteamGenerator)
-			.Description("Primary Steam Generation is the process in which heat from the pressurized " +
+		add(registrator, new RecipeSpec(ModIDs.Recipes.PrimarySteamGenerator,
+				"Primary Steam Generation is the process in which heat from the pressurized " +
 				"heavy\u2011water primary loop is transferred to ordinary water, converting it into " +
-				"high\u2011pressure steam while the heavy water exits cooled but unchanged.")
-			.AddInput(heavyWaterHigh, new Quantity(192), "A")
-			.AddInput(P("Product_Water"), new Quantity(192), "B")
-			.AddOutput(heavyWater, new Quantity(192), "W")
-			.AddOutput(P("Product_SteamHi"), new Quantity(192), "X")
-			.BuildAndAdd()
-			.BindTo(heatExchangerCandu, 30.Seconds());
+				"high\u2011pressure steam while the heavy water exits cooled but unchanged.") {
+			Inputs = { { ModIDs.Products.HeavyWaterHigh, 192, "A" }, { Ids.Products.Water, 192, "B" } },
+			Outputs = { { ModIDs.Products.HeavyWater, 192, "W" }, { Ids.Products.SteamHi, 192, "X" } },
+			Machines = { { ModIDs.Machines.HeatExchangerCandu, 30 } },
+		});
 
-		// Alternate recipe on the same machine: makes super-pressurized steam instead of
-		// regular high-pressure steam, gated behind Super-Pressurized Heavy Water (only
-		// obtainable from the Tritium Separator, see below) so it can't be produced
-		// straight from CANDU I/II's cheap, early-game Heavy Water (High).
-		registrator.RecipeProtoBuilder
-			.Start(ModIDs.Recipes.PrimarySteamGeneratorSp)
-			.Description("Primary Steam Generation is the process in which heat from the super\u2011" +
-				"pressurized heavy\u2011water primary loop is transferred to ordinary water, " +
-				"converting it into super\u2011pressurized steam while the heavy water exits " +
-				"cooled down to its regular high\u2011pressure form.")
-			.AddInput(heavyWaterSp, new Quantity(192), "A")
-			.AddInput(P("Product_Water"), new Quantity(192), "B")
-			.AddOutput(heavyWaterHigh, new Quantity(192), "W")
-			.AddOutput(P("Product_SteamSp"), new Quantity(192), "X")
-			.BuildAndAdd()
-			.BindTo(heatExchangerCandu, 30.Seconds());
+		// Needs the Super-Pressurized Heavy Water that only the Tritium Separator makes.
+		add(registrator, new RecipeSpec(ModIDs.Recipes.PrimarySteamGeneratorSp,
+				"Primary Steam Generation is the process in which heat from the super\u2011pressurized " +
+				"heavy\u2011water primary loop is transferred to ordinary water, converting it into " +
+				"super\u2011pressurized steam while the heavy water exits cooled down to its regular " +
+				"high\u2011pressure form.") {
+			Inputs = { { ModIDs.Products.HeavyWaterSp, 192, "A" }, { Ids.Products.Water, 192, "B" } },
+			Outputs = { { ModIDs.Products.HeavyWaterHigh, 192, "W" }, { Ids.Products.SteamSp, 192, "X" } },
+			Machines = { { ModIDs.Machines.HeatExchangerCandu, 30 } },
+		});
 
-		// Splits CANDU 3's tritium-rich coolant into pure Tritium and Super-Pressurized
-		// Heavy Water.
-		registrator.RecipeProtoBuilder
-			.Start(ModIDs.Recipes.TritiumSeparation)
-			.Description("An isotopic separation process that draws off the dissolved tritium from the " +
-				"tritium-rich, high-pressure heavy water produced by a CANDU 3 reactor's coolant " +
-				"loop, yielding pure tritium and recovering Super-Pressurized Heavy Water.")
-			.AddInput(heavyWaterHighTritium, new Quantity(60), "A")
-			.AddOutput(tritium, new Quantity(12), "X")
-			.AddOutput(heavyWaterSp, new Quantity(60), "Y")
-			.BuildAndAdd()
-			.BindTo(tritiumSeparator, 15.Seconds());
+		add(registrator, new RecipeSpec(ModIDs.Recipes.TritiumSeparation,
+				"An isotopic separation process that draws off the dissolved tritium from the " +
+				"tritium-rich, high-pressure heavy water produced by a CANDU 3 reactor's coolant loop, " +
+				"yielding pure tritium and recovering Super-Pressurized Heavy Water.") {
+			Inputs = { { ModIDs.Products.HeavyWaterHighTritium, 60, "A" } },
+			Outputs = { { ModIDs.Products.Tritium, 12, "X" }, { ModIDs.Products.HeavyWaterSp, 60, "Y" } },
+			Machines = { { ModIDs.Machines.TritiumSeparator, 15 } },
+		});
+	}
 
-		// ------------------------------------------------------------------
-		// DUPIC fuel reprocessing (bound to the vanilla NuclearReprocessingPlant,
-		// alongside its own SpentFuelReprocessing/SpentFuelToBlanket/etc. recipes)
-		// ------------------------------------------------------------------
+	/// <summary>Reuse of vanilla Spent Fuel, in the vanilla reprocessing plant.</summary>
+	private static void registerDupicRecipes(ProtoRegistrator registrator) {
+		// Unlike vanilla reprocessing it gives no plutonium: OREOX is a purely mechanical process.
+		add(registrator, new RecipeSpec(ModIDs.Recipes.DupicRodReprocessing,
+				"The OREOX process (repeated oxidation/reduction cycles) mechanically pulverizes and " +
+				"re-sinters spent light-water-reactor fuel into new DUPIC fuel rods, without ever " +
+				"chemically separating out plutonium.") {
+			Inputs = { { Ids.Products.SpentFuel, 8, "E" }, { Ids.Products.Acid, 2, "C" } },
+			Outputs = { { ModIDs.Products.DupicRod, 6, "X" }, { Ids.Products.FissionProduct, 2, "Z" } },
+			Machines = { { Ids.Machines.NuclearFuelReprocessingPlant, 60 } },
+		});
 
-		// OREOX process: mechanically reprocesses vanilla Spent Fuel into new fuel rods
-		// without ever chemically separating plutonium out — unlike vanilla's own
-		// SpentFuelReprocessing, this recipe has no Plutonium output.
-		registrator.RecipeProtoBuilder
-			.Start(ModIDs.Recipes.DupicRodReprocessing)
-			.Description("The OREOX process (repeated oxidation/reduction cycles) mechanically pulverizes " +
-				"and re-sinters spent light-water-reactor fuel into new DUPIC fuel rods, without " +
-				"ever chemically separating out plutonium.")
-			.AddInput(P("Product_SpentFuel"), new Quantity(8), "E")
-			.AddInput(P("Product_Acid"), new Quantity(2), "C")
-			.AddOutput(dupicRod, new Quantity(6), "X")
-			.AddOutput(P("Product_FissionProduct"), new Quantity(2), "Z")
-			.BuildAndAdd()
-			.BindTo(M("NuclearReprocessingPlant"), 60.Seconds());
+		// The only use of DUPIC Spent Fuel, as vanilla does with Spent Fuel and Spent MOX.
+		// Blanket Fuel is a fluid, so it leaves from the fluid port J.
+		add(registrator, new RecipeSpec(ModIDs.Recipes.DupicSpentFuelToBlanket,
+				"Vitrifies DUPIC Spent Fuel — too isotopically degraded for further OREOX recycling — " +
+				"into Blanket Fuel for a Fast Breeder Reactor's breeding blanket, exactly like regular " +
+				"Spent Fuel or Spent MOX.") {
+			Inputs = { { ModIDs.Products.DupicSpentFuel, 1, "E" }, { Ids.Products.Acid, 1, "C" }, { Ids.Products.MoltenGlass, 1, "A" }, { Ids.Products.Salt, 1, "B" } },
+			Outputs = { { Ids.Products.BlanketFuel, 1, "J" }, { Ids.Products.FissionProduct, 1, "Z" } },
+			Machines = { { Ids.Machines.NuclearFuelReprocessingPlant, 30 } },
+		});
+	}
 
-		// The only productive use for DUPIC Spent Fuel: mirrors vanilla's own
-		// SpentFuelToBlanket/SpentMoxToBlanket, routing it into the Fast Breeder
-		// Reactor's breeding-blanket feedstock chain instead of back into more DUPIC
-		// Rods. Note BlanketFuel is a Fluid product despite the name, so its output port
-		// must be the machine's Fluid output ("J"), not one of the Countable ones.
-		registrator.RecipeProtoBuilder
-			.Start(ModIDs.Recipes.DupicSpentFuelToBlanket)
-			.Description("Vitrifies DUPIC Spent Fuel — too isotopically degraded for further OREOX recycling " +
-				"— into Blanket Fuel for a Fast Breeder Reactor's breeding blanket, exactly like " +
-				"regular Spent Fuel or Spent MOX.")
-			.AddInput(dupicSpentFuel, new Quantity(1), "E")
-			.AddInput(P("Product_Acid"), new Quantity(1), "C")
-			.AddInput(P("Product_MoltenGlass"), new Quantity(1), "A")
-			.AddInput(P("Product_Salt"), new Quantity(1), "B")
-			.AddOutput(P("Product_BlanketFuel"), new Quantity(1), "J")
-			.AddOutput(P("Product_FissionProduct"), new Quantity(1), "Z")
-			.BuildAndAdd()
-			.BindTo(M("NuclearReprocessingPlant"), 30.Seconds());
+	/// <summary>From vanilla Fission Product to Medical Supplies IV.</summary>
+	private static void registerMedicineRecipes(ProtoRegistrator registrator) {
+		// A tenth of the mass, because little of real fission products can be separated: for more
+		// isotopes build more plants, do not raise the ratio.
+		add(registrator, new RecipeSpec(ModIDs.Recipes.IsotopeSeparation,
+				"Separates fission platinum-group metals and sealed Cs-137/Sr-90 sources out of Fission " +
+				"Products, yielding a small quantity of stable, reusable Industrial Isotopes. Most of " +
+				"the input mass remains Depleted Fission Products, still requiring radioactive waste " +
+				"storage.") {
+			Inputs = { { Ids.Products.FissionProduct, 20, "E" } },
+			Outputs = { { ModIDs.Products.IndustrialIsotopes, 2, "X" }, { ModIDs.Products.DepletedFissionProducts, 18, "Y" } },
+			Machines = { { Ids.Machines.NuclearFuelReprocessingPlant, 60 } },
+		});
 
-		// ------------------------------------------------------------------
-		// Isotope separation / nuclear medicine chain
-		// ------------------------------------------------------------------
+		add(registrator, new RecipeSpec(ModIDs.Recipes.PlasmaModuleAssembly,
+				"Encases refined Plasma inside a sealed glass cartridge, producing a stable, " +
+				"transportable Plasma Module ready to power advanced medical equipment.") {
+			Inputs = { { ModIDs.Products.Plasma, 4, "A" }, { Ids.Products.Glass, 2, "D" } },
+			Outputs = { { ModIDs.Products.PlasmaModule, 4, "Y" } },
+			Machines = { { Ids.Machines.ChemicalPlant2, 20 } },
+		});
 
-		// A fifth recipe on the same NuclearReprocessingPlant. The 10% extraction ratio
-		// reflects that only a small mass fraction of real fission products is separable
-		// this way — scale up with more reprocessing plants rather than raising this
-		// ratio. Outputs Depleted Fission Products (not vanilla Fission Product again),
-		// so the separated-out mass can't be fed back into this same recipe.
-		registrator.RecipeProtoBuilder
-			.Start(ModIDs.Recipes.IsotopeSeparation)
-			.Description("Separates fission platinum-group metals and sealed Cs-137/Sr-90 sources out of " +
-				"Fission Products, yielding a small quantity of stable, reusable Industrial " +
-				"Isotopes. Most of the input mass remains Depleted Fission Products, still " +
-				"requiring radioactive waste storage.")
-			.AddInput(P("Product_FissionProduct"), new Quantity(20), "E")
-			.AddOutput(industrialIsotopes, new Quantity(2), "X")
-			.AddOutput(depletedFissionProducts, new Quantity(18), "Y")
-			.BuildAndAdd()
-			.BindTo(M("NuclearReprocessingPlant"), 60.Seconds());
+		// No fixed ports: any of the three belts can carry any ingredient, as in vanilla assembly
+		// recipes. Same three machines as vanilla Medical supplies III.
+		add(registrator, new RecipeSpec(ModIDs.Recipes.MedicalSupplies4Assembly,
+				"Combines Industrial Isotopes for nuclear medicine with Plasma Modules for advanced " +
+				"plasma-based equipment, upgrading Medical Supplies III into the most advanced tier of " +
+				"medical care.") {
+			Inputs = { { Ids.Products.MedicalSupplies3, 8 }, { ModIDs.Products.PlasmaModule, 2 }, { ModIDs.Products.IndustrialIsotopes, 2 } },
+			Outputs = { { ModIDs.Products.MedicalSupplies4, 8 } },
+			Machines = { { Ids.Machines.AssemblyElectrifiedT2, 20 }, { Ids.Machines.AssemblyRoboticT1, 10 }, { Ids.Machines.AssemblyRoboticT2, 10, 2 } },
+		});
+	}
 
-		// Bridges a Fluid ingredient (Plasma) into recipes that only accept Countable
-		// inputs: bound to vanilla ChemicalPlant2, which supports 1 Fluid + 1 Countable
-		// input simultaneously, converting Plasma into the Countable Plasma Module so the
-		// Assembly recipe below only ever needs Countable ports.
-		registrator.RecipeProtoBuilder
-			.Start(ModIDs.Recipes.PlasmaModuleAssembly)
-			.Description("Encases refined Plasma inside a sealed glass cartridge, producing a stable, " +
-				"transportable Plasma Module ready to power advanced medical equipment.")
-			.AddInput(plasma, new Quantity(4), "A")
-			.AddInput(P("Product_Glass"), new Quantity(2), "D")
-			.AddOutput(plasmaModule, new Quantity(4), "Y")
-			.BuildAndAdd()
-			.BindTo(M("ChemicalPlant2"), 20.Seconds());
+	/// <summary>Fuel, steam and plasma of the fusion reactor.</summary>
+	private static void registerFusionRecipes(ProtoRegistrator registrator) {
+		add(registrator, new RecipeSpec(ModIDs.Recipes.Deuterium) {
+			Inputs = { { ModIDs.Products.HeavyWater, 20, "A" } },
+			Outputs = { { ModIDs.Products.Deuterium, 15, "X" }, { Ids.Products.Oxygen, 5, "Y" } },
+			Machines = { { Ids.Machines.ElectrolyzerT2, 15 } },
+		});
 
-		// Bound to the vanilla Assembly Plant family, same three highest tiers vanilla's
-		// own MedicalSupplies3Assembly uses. Ports are deliberately left unpinned on all
-		// three ingredients (matching vanilla's own multi-input assembly recipes), so any
-		// of the 3 Countable input ports can accept any of the 3 ingredients.
-		registrator.RecipeProtoBuilder
-			.Start(ModIDs.Recipes.MedicalSupplies4Assembly)
-			.Description("Combines Industrial Isotopes for nuclear medicine with Plasma Modules for " +
-				"advanced plasma-based equipment, upgrading Medical Supplies III into the most " +
-				"advanced tier of medical care.")
-			.AddInput(P("Product_MedicalSupplies3"), new Quantity(8))
-			.AddInput(plasmaModule, new Quantity(2))
-			.AddInput(industrialIsotopes, new Quantity(2))
-			.AddOutput(medicalSupplies4, new Quantity(8))
-			.BuildAndAdd()
-			.BindTo(M("AssemblyElectrifiedT2"), 20.Seconds())
-			.BindTo(M("AssemblyRoboticT1"), 10.Seconds())
-			.BindTo(M("AssemblyRoboticT2"), 10.Seconds(), 2);
+		add(registrator, new RecipeSpec(ModIDs.Recipes.Tritium) {
+			Inputs = { { ModIDs.External.RefinedLithium, 20 }, { Ids.Products.BlanketFuelEnriched, 15 } },
+			Outputs = { { ModIDs.Products.Tritium, 19, "X" }, { ModIDs.Products.Helium, 15, "J" }, { Ids.Products.FissionProduct, 1 } },
+			Machines = { { Ids.Machines.UraniumEnrichmentPlant, 15 } },
+		});
 
-		// ------------------------------------------------------------------
-		// Fusion chain
-		// ------------------------------------------------------------------
+		add(registrator, new RecipeSpec(ModIDs.Recipes.DtFuel,
+				"Fusion Core Fuel is produced through the controlled combination of deuterium and " +
+				"tritium, which are purified and compressed to create a high-energy isotopic mixture. " +
+				"This compound ensures stability during storage and maximum efficiency in initiating " +
+				"fusion, making it the operational standard for advanced next-generation reactors.") {
+			Inputs = { { ModIDs.Products.Deuterium, 15, "A" }, { ModIDs.Products.Tritium, 15, "B" } },
+			Outputs = { { ModIDs.Products.DtFuel, 30, "X" } },
+			Machines = { { Ids.Machines.ChemicalPlant2, 15 } },
+		});
 
-		registrator.RecipeProtoBuilder
-			.Start(ModIDs.Recipes.Deuterium)
-			.AddInput(heavyWater, new Quantity(20), "A")
-			.AddOutput(deuterium, new Quantity(15), "X")
-			.AddOutput(P("Product_Oxygen"), new Quantity(5), "Y")
-			.BuildAndAdd()
-			.BindTo(M("ElectrolyzerT2"), 15.Seconds());
+		add(registrator, new RecipeSpec(ModIDs.Recipes.PrimarySteamGeneratorHelium,
+				"Primary Steam Generation is the process in which heat from the pressurized helium " +
+				"primary loop is transferred to ordinary water, converting it into " +
+				"super\u2011pressurized steam while the helium exits cooled but unchanged.") {
+			Inputs = { { ModIDs.Products.HeliumHot, 192, "A" }, { Ids.Products.Water, 192, "B" } },
+			Outputs = { { ModIDs.Products.Helium, 192, "W" }, { Ids.Products.SteamSp, 192, "X" } },
+			Machines = { { ModIDs.Machines.HeatExchangerCandu, 30 } },
+		});
 
-		registrator.RecipeProtoBuilder
-			.Start(ModIDs.Recipes.Tritium)
-			.AddInput(P("Product_RefinedLithium"), new Quantity(20))
-			.AddInput(P("Product_BlanketFuelEnriched"), new Quantity(15))
-			.AddOutput(tritium, new Quantity(19), "X")
-			.AddOutput(helium, new Quantity(15), "J")
-			.AddOutput(P("Product_FissionProduct"), new Quantity(1))
-			.BuildAndAdd()
-			.BindTo(M("UraniumEnrichmentPlant"), 15.Seconds());
+		add(registrator, new RecipeSpec(ModIDs.Recipes.RefinedPlasma,
+				"A high-pressure filtration process that treats contaminated plasma by selectively " +
+				"separating deuterium and tritium, producing a recoverable and reusable mixture. The " +
+				"residual plasma is partially purified and ready for further refinement.") {
+			Inputs = { { ModIDs.Products.PlasmaDirty, 15 } },
+			Outputs = { { ModIDs.Products.PlasmaRefined, 12, "X" }, { ModIDs.Products.DtFuel, 3, "J" } },
+			Machines = { { Ids.Machines.UraniumEnrichmentPlant, 15 } },
+		});
 
-		registrator.RecipeProtoBuilder
-			.Start(ModIDs.Recipes.DtFuel)
-			.Description("Fusion Core Fuel is produced through the controlled combination of deuterium and " +
-				"tritium, which are purified and compressed to create a high-energy isotopic " +
-				"mixture. This compound ensures stability during storage and maximum efficiency in " +
-				"initiating fusion, making it the operational standard for advanced next-generation " +
-				"reactors.")
-			.AddInput(deuterium, new Quantity(15), "A")
-			.AddInput(tritium, new Quantity(15), "B")
-			.AddOutput(dtFuel, new Quantity(30), "X")
-			.BuildAndAdd()
-			.BindTo(M("ChemicalPlant2"), 15.Seconds());
+		add(registrator, new RecipeSpec(ModIDs.Recipes.Plasma,
+				"An advanced purification process that treats refined plasma by selectively removing " +
+				"residual helium and the remaining impurities. The resulting plasma achieves a stable " +
+				"and controlled composition, making it fully suitable for use in non-nuclear industrial " +
+				"processes.") {
+			Inputs = { { ModIDs.Products.PlasmaRefined, 12 } },
+			Outputs = { { ModIDs.Products.Plasma, 10, "X" }, { ModIDs.Products.Helium, 2, "J" } },
+			Machines = { { Ids.Machines.UraniumEnrichmentPlant, 15 } },
+		});
+	}
 
-		registrator.RecipeProtoBuilder
-			.Start(ModIDs.Recipes.PrimarySteamGeneratorHelium)
-			.Description("Primary Steam Generation is the process in which heat from the pressurized helium " +
-				"primary loop is transferred to ordinary water, converting it into high\u2011pressure " +
-				"steam while the heavy water exits cooled but unchanged.")
-			.AddInput(heliumHot, new Quantity(192), "A")
-			.AddInput(P("Product_Water"), new Quantity(192), "B")
-			.AddOutput(helium, new Quantity(192), "W")
-			.AddOutput(P("Product_SteamSp"), new Quantity(192), "X")
-			.BuildAndAdd()
-			.BindTo(heatExchangerCandu, 30.Seconds());
+	/// <summary>Incineration Plant II.</summary>
+	private static void registerPlasmaIncinerationRecipes(ProtoRegistrator registrator) {
+		add(registrator, new RecipeSpec(ModIDs.Recipes.PlasmaTrash,
+				"It uses plasma to incinerate waste, converting inorganic waste into slag and organic " +
+				"waste into combustible gas. Water is used to cool the system, producing " +
+				"super-pressurized steam.") {
+			Inputs = { { ModIDs.Products.Plasma, 2, "C" }, { Ids.Products.Waste, 48 }, { Ids.Products.Water, 6, "D" } },
+			Outputs = { { Ids.Products.Slag, 12, "Z" }, { Ids.Products.SteamSp, 6, "X" }, { Ids.Products.FuelGas, 12, "Y" } },
+			Machines = { { ModIDs.Machines.IncinerationPlantT2, 20 } },
+		});
 
-		registrator.RecipeProtoBuilder
-			.Start(ModIDs.Recipes.RefinedPlasma)
-			.Description("A high-pressure filtration process that treats contaminated plasma by selectively " +
-				"separating deuterium and tritium, producing a recoverable and reusable mixture. " +
-				"The residual plasma is partially purified and ready for further refinement.")
-			.AddInput(plasmaDirty, new Quantity(15))
-			.AddOutput(plasmaRefined, new Quantity(12), "X")
-			.AddOutput(dtFuel, new Quantity(3), "J")
-			.BuildAndAdd()
-			.BindTo(M("UraniumEnrichmentPlant"), 15.Seconds());
-
-		registrator.RecipeProtoBuilder
-			.Start(ModIDs.Recipes.Plasma)
-			.Description("An advanced purification process that treats refined plasma by selectively " +
-				"removing residual helium and the remaining impurities. The resulting plasma " +
-				"achieves a stable and controlled composition, making it fully suitable for use in " +
-				"non-nuclear industrial processes.")
-			.AddInput(plasmaRefined, new Quantity(12))
-			.AddOutput(plasma, new Quantity(10), "X")
-			.AddOutput(helium, new Quantity(2), "J")
-			.BuildAndAdd()
-			.BindTo(M("UraniumEnrichmentPlant"), 15.Seconds());
-
-		// ------------------------------------------------------------------
-		// Plasma incineration
-		// ------------------------------------------------------------------
-
-		registrator.RecipeProtoBuilder
-			.Start(ModIDs.Recipes.PlasmaTrash)
-			.Description("It uses plasma to incinerate waste, converting inorganic waste into slag and " +
+		add(registrator, new RecipeSpec(ModIDs.Recipes.PlasmaTrashCompact,
+				"It uses plasma to incinerate waste pressed, converting inorganic waste into slag and " +
 				"organic waste into combustible gas. Water is used to cool the system, producing " +
-				"super-pressurized steam.")
-			.AddInput(plasma, new Quantity(2), "C")
-			.AddInput(P("Product_Waste"), new Quantity(48))
-			.AddInput(P("Product_Water"), new Quantity(6), "D")
-			.AddOutput(P("Product_Slag"), new Quantity(12), "Z")
-			.AddOutput(P("Product_SteamSp"), new Quantity(6), "X")
-			.AddOutput(P("Product_FuelGas"), new Quantity(12), "Y")
-			.BuildAndAdd()
-			.BindTo(incinerationPlantT2, 20.Seconds());
+				"super-pressurized steam.") {
+			Inputs = { { ModIDs.Products.Plasma, 2, "C" }, { Ids.Products.WastePressed, 16 }, { Ids.Products.Water, 6, "D" } },
+			Outputs = { { Ids.Products.Slag, 12, "Z" }, { Ids.Products.SteamSp, 6, "X" }, { Ids.Products.FuelGas, 12, "Y" } },
+			Machines = { { ModIDs.Machines.IncinerationPlantT2, 20 } },
+		});
+	}
 
-		registrator.RecipeProtoBuilder
-			.Start(ModIDs.Recipes.PlasmaTrashCompact)
-			.Description("It uses plasma to incinerate waste pressed, converting inorganic waste into slag " +
-				"and organic waste into combustible gas. Water is used to cool the system, " +
-				"producing super-pressurized steam.")
-			.AddInput(plasma, new Quantity(2), "C")
-			.AddInput(P("Product_WastePressed"), new Quantity(16))
-			.AddInput(P("Product_Water"), new Quantity(6), "D")
-			.AddOutput(P("Product_Slag"), new Quantity(12), "Z")
-			.AddOutput(P("Product_SteamSp"), new Quantity(6), "X")
-			.AddOutput(P("Product_FuelGas"), new Quantity(12), "Y")
-			.BuildAndAdd()
-			.BindTo(incinerationPlantT2, 20.Seconds());
+	/// <summary>Lets the player get rid of excess helium: a recipe with no output, on the vanilla smoke stacks.</summary>
+	private static void registerHeliumVenting(ProtoRegistrator registrator) {
+		add(registrator, new RecipeSpec(ModIDs.Recipes.HeliumDischargedT2) {
+			Inputs = { { ModIDs.Products.Helium, 30 } },
+			Machines = { { Ids.Machines.SmokeStackLarge, 30 } },
+		});
 
-		// "Vent to atmosphere" recipes for excess helium: no outputs at all, just an
-		// input, enabled via EnableEmptyRecipe(). Bound to the vanilla smoke stacks.
-		registrator.RecipeProtoBuilder
-			.Start(ModIDs.Recipes.HeliumDischargedT2)
-			.EnableEmptyRecipe()
-			.AddInput(helium, new Quantity(30))
-			.BuildAndAdd()
-			.BindTo(M("SmokeStackLarge"), 30.Seconds());
+		add(registrator, new RecipeSpec(ModIDs.Recipes.HeliumDischargedT1) {
+			Inputs = { { ModIDs.Products.Helium, 30 } },
+			Machines = { { Ids.Machines.SmokeStack, 30 } },
+		});
+	}
 
-		registrator.RecipeProtoBuilder
-			.Start(ModIDs.Recipes.HeliumDischargedT1)
-			.EnableEmptyRecipe()
-			.AddInput(helium, new Quantity(30))
-			.BuildAndAdd()
-			.BindTo(M("SmokeStack"), 30.Seconds());
+	/// <summary>Unlocked by the "Organic Pesticides" research.</summary>
+	private static void registerFarmingRecipes(ProtoRegistrator registrator) {
+		add(registrator, new RecipeSpec(ModIDs.Recipes.Bioethanol,
+				"Bioethanol is an ethyl alcohol derived from plants, produced through the fermentation " +
+				"of biomass such as corn, sugarcane, grains, or agricultural residues. It is considered " +
+				"a renewable biofuel and is used both as a gasoline additive and in household stoves and " +
+				"fireplaces, thanks to its clean combustion, which produces mainly water vapor and " +
+				"carbon dioxide.") {
+			Inputs = { { Ids.Products.Sugar, 8, "C" }, { Ids.Products.CarbonDioxide, 8, "A" }, { Ids.Products.Water, 8, "B" } },
+			Outputs = { { Ids.Products.Ethanol, 12, "Y" }, { Ids.Products.WasteWater, 12, "Z" } },
+			Machines = { { Ids.Machines.FermentationTank, 30 } },
+		});
 
-		// ------------------------------------------------------------------
-		// Misc recipes, gated by the "Organic Pesticides" research node (see
-		// ResearchData.cs) — parented to both vanilla "Sugar Cane" and RecipesPP's
-		// "Advanced Farming".
-		// ------------------------------------------------------------------
+		add(registrator, new RecipeSpec(ModIDs.Recipes.OrganicPesticide,
+				"Organic pesticides are pest control products derived from natural ingredients of " +
+				"botanical, microbial, or mineral origin. Although they are chemical compounds, they are " +
+				"derived from natural sources and tend to break down more quickly in the environment " +
+				"than synthetic pesticides, making them generally less persistent and less harmful to " +
+				"ecosystems and human health.") {
+			Inputs = { { Ids.Products.Ethanol, 4 }, { Ids.Products.Biomass, 4 } },
+			Outputs = { { ModIDs.External.Pesticide, 8 } },
+			Machines = { { ModIDs.External.BioProcessor, 30 } },
+		});
+	}
 
-		registrator.RecipeProtoBuilder
-			.Start(ModIDs.Recipes.Bioethanol)
-			.Description("Bioethanol is an ethyl alcohol derived from plants, produced through the " +
-				"fermentation of biomass such as corn, sugarcane, grains, or agricultural residues. " +
-				"It is considered a renewable biofuel and is used both as a gasoline additive and " +
-				"in household stoves and fireplaces, thanks to its clean combustion, which produces " +
-				"mainly water vapor and carbon dioxide.")
-			.AddInput(P("Product_Sugar"), new Quantity(8), "C")
-			.AddInput(P("Product_CarbonDioxide"), new Quantity(8), "A")
-			.AddInput(P("Product_Water"), new Quantity(8), "B")
-			.AddOutput(P("Product_Ethanol"), new Quantity(12), "Y")
-			.AddOutput(P("Product_WasteWater"), new Quantity(12), "Z")
-			.BuildAndAdd()
-			.BindTo(M("FermentationTank"), 30.Seconds());
+	private static void add(ProtoRegistrator registrator, RecipeSpec spec) {
+		ProtosDb db = registrator.PrototypesDb;
+		RecipePlan plan = RecipeAvailability.Plan(
+			spec.Inputs.Concat(spec.Outputs).Select(x => x.Product.Value),
+			spec.Machines.Select(x => x.Machine.Value),
+			id => db.Exists<ProductProto>(new Proto.ID(id)),
+			id => db.Exists<MachineProto>(new Proto.ID(id)));
 
-		registrator.RecipeProtoBuilder
-			.Start(ModIDs.Recipes.OrganicPesticide)
-			.Description("Organic pesticides are pest control products derived from natural ingredients of " +
-				"botanical, microbial, or mineral origin. Although they are chemical compounds, " +
-				"they are derived from natural sources and tend to break down more quickly in the " +
-				"environment than synthetic pesticides, making them generally less persistent and " +
-				"less harmful to ecosystems and human health.")
-			.AddInput(P("Product_Ethanol"), new Quantity(4))
-			.AddInput(P("Product_Biomass"), new Quantity(4))
-			.AddOutput(P("Product_Pesticide"), new Quantity(8))
-			.BuildAndAdd()
-			.BindTo(M("BioProcessor"), 30.Seconds());
+		if (!plan.CanRegister) {
+			ProtoLookup.WarnMissing(plan.DescribeMissing(), $"recipe {spec.Id.Value}");
+			return;
+		}
+		if (plan.MissingMachines.Count > 0) {
+			ProtoLookup.WarnMissing(plan.DescribeMissing(), $"recipe {spec.Id.Value} on that machine");
+		}
+
+		RecipeBindingBuilder recipe = build(registrator, spec);
+		foreach (MachineBinding binding in spec.Machines) {
+			if (db.TryGetProto(binding.Machine, out MachineProto machine)) {
+				recipe.BindTo(machine, binding.Seconds.Seconds(), binding.Multiplier);
+			}
+		}
+	}
+
+	private static RecipeBindingBuilder build(ProtoRegistrator registrator, RecipeSpec spec) {
+		ProtosDb db = registrator.PrototypesDb;
+		RecipeProtoBuilder.State builder = registrator.RecipeProtoBuilder.Start(spec.Id);
+		if (spec.Description != null) {
+			builder.Description(spec.Description);
+		}
+		if (spec.Outputs.Count == 0) {
+			builder.EnableEmptyRecipe();
+		}
+		foreach (Ingredient input in spec.Inputs) {
+			builder.AddInput(db.GetOrThrow<ProductProto>(input.Product), new Quantity(input.Quantity), input.Port ?? RecipeProtoBuilder.ANY_COMPATIBLE_PORT);
+		}
+		foreach (Ingredient output in spec.Outputs) {
+			builder.AddOutput(db.GetOrThrow<ProductProto>(output.Product), new Quantity(output.Quantity), output.Port ?? RecipeProtoBuilder.ANY_COMPATIBLE_PORT);
+		}
+		return builder.BuildAndAdd();
 	}
 }

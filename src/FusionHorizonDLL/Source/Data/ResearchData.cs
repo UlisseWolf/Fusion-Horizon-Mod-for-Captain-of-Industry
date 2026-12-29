@@ -1,243 +1,201 @@
-﻿using Mafi;
+using System.Linq;
+using Mafi;
 using Mafi.Base;
-using Mafi.Core.Buildings.Storages.NuclearWaste;
+using Mafi.Core.Entities.Static;
+using Mafi.Core.Entities.Static.Layout;
+using Mafi.Core.Factory.Machines;
+using Mafi.Core.Factory.Recipes;
 using Mafi.Core.Mods;
-using Mafi.Core.Population;
 using Mafi.Core.Products;
 using Mafi.Core.Prototypes;
 using Mafi.Core.Research;
 
 namespace FusionHorizon.Data;
 
-// Registers every custom research node. ResearchNodeProtoBuilder: .Start(name, id,
-// costMonths) -> .Description(...) -> .SetGridPosition(x, y) (screen position in the
-// research tree UI) -> .AddParents(...) (one or more prerequisite nodes — mix custom and
-// vanilla freely) -> .AddProductToUnlock(...)/.AddRecipeToUnlock(...)/
-// .AddMachineToUnlock(...)/.AddLayoutEntityToUnlock(...) (the last for reactors, which
-// are LayoutEntityProto rather than MachineProto) -> .BuildAndAdd().
-//
-// Two techniques used below for things the builder chain alone can't do:
-//  - ResearchNodeProto.AddParent(...) is a public instance method (distinct from the
-//    builder's .AddParents(...)) that can be called on an ALREADY-BUILT node — including
-//    a vanilla one — to add an extra prerequisite after the fact. It's only guarded by an
-//    "IsInitialized" check, and every mod's protos are finalized together in one pass
-//    after all IModData.RegisterData calls finish, so this is safe to call here. It's the
-//    same technique the base game's own research-graph wiring uses internally.
-//  - Proto.AddParam(...) attaches an optional behavior param (e.g. MedicalSuppliesParam,
-//    RadioactiveWasteParam) to an already-registered proto, for systems that scan the
-//    proto database for a param rather than requiring a fixed product list.
+/// <summary>
+/// Registers the research nodes and inserts one of them into the vanilla tree. Runs last: a node can
+/// only unlock prototypes that are already registered.
+///
+/// Something the node refers to can be missing, because <see cref="RecipesData"/> or
+/// <see cref="ReactorData"/> skipped it or because an update removed a parent. The node is then
+/// registered without it, so that the rest of the branch can still be researched.
+///
+/// Game member used: <c>ResearchNodeProto.AddParent</c>, public, which adds a prerequisite to a node
+/// that already exists. It only asks that the prototype database is not initialized yet, which the
+/// game does after every mod has registered its data.
+/// Confidence: verified (the registered prototypes were compared with version 0.3.0, game 0.8.9, with a
+/// placeholder for the Recipes++ node).
+/// </summary>
 internal class ResearchData : IModData {
 
 	public void RegisterData(ProtoRegistrator registrator) {
-		var protosDb = registrator.PrototypesDb;
-
-		ResearchNodeProto vanillaNuclearReactor = protosDb.GetOrThrow<ResearchNodeProto>(Ids.Research.NuclearReactor);
-		ResearchNodeProto vanillaNuclearReactor2 = protosDb.GetOrThrow<ResearchNodeProto>(Ids.Research.NuclearReactor2);
-		ResearchNodeProto vanillaFastBreederReactor = protosDb.GetOrThrow<ResearchNodeProto>(Ids.Research.NuclearReactor3);
-		ResearchNodeProto vanillaMedicalSupplies3 = protosDb.GetOrThrow<ResearchNodeProto>(Ids.Research.MedicalSupplies3);
-		ResearchNodeProto vanillaSugarCane = protosDb.GetOrThrow<ResearchNodeProto>(Ids.Research.SugarCane);
-		// RecipesPP is an external mod dependency (see manifest.json); its research node
-		// IDs aren't exposed as compile-time constants, so this is built from the
-		// literal string used in its own source (BioProcessorData.AdvancedFarmingResearchId).
-		ResearchNodeProto recipesPlusPlusAdvancedFarming = protosDb.GetOrThrow<ResearchNodeProto>(
-			new ResearchNodeProto.ID("RecipesPP_AdvancedFarming"));
-		ProductProto.ID vanillaPesticideId = new("Product_Pesticide");
-
-		// ------------------------------------------------------------------------
-		ResearchNodeProto canduReactor = registrator.ResearchNodeProtoBuilder
-			.Start(
-				"Nuclear Reactor CANDU",
-				ModIDs.Research.CanduReactor, costMonths: 170)
-			.Description("A thermal reactor that sustains a nuclear chain reaction using natural uranium fuel " +
+		add(registrator, new ResearchSpec(ModIDs.Research.CanduReactor, "Nuclear Reactor CANDU",
+				"A thermal reactor that sustains a nuclear chain reaction using natural uranium fuel " +
 				"rods. The CANDU nuclear reactor is moderated by heavy water, which requires a heat " +
 				"exchanger to produce steam. Warning: CANDU fuel produces spent fuel, which is " +
-				"radioactive and can harm the public if not stored in a specialized facility.")
-			.SetGridPosition(new Vector2i(132, 31))
-			.AddParents(vanillaNuclearReactor)
-			.AddProductIcon(ModIDs.Products.CanduRod)
-			.AddProductToUnlock(ModIDs.Products.HeavyWater)
-			.AddProductToUnlock(ModIDs.Products.HeavyWaterHigh)
-			.AddProductToUnlock(ModIDs.Products.CanduRod)
-			.AddRecipeToUnlock(ModIDs.Recipes.HeavyWater)
-			.AddRecipeToUnlock(ModIDs.Recipes.CanduRod)
-			.AddRecipeToUnlock(ModIDs.Recipes.PrimarySteamGenerator)
-			.AddMachineToUnlock(ModIDs.Machines.HeatExchangerCandu)
-			.AddLayoutEntityToUnlock(ModIDs.Machines.CanduReactorT1)
-			.BuildAndAdd();
+				"radioactive and can harm the public if not stored in a specialized facility.") {
+			CostMonths = 170,
+			GridPosition = new Vector2i(132, 31),
+			Icon = ModIDs.Products.CanduRod,
+			Parents = { Ids.Research.NuclearReactor },
+			Products = { ModIDs.Products.HeavyWater, ModIDs.Products.HeavyWaterHigh, ModIDs.Products.CanduRod },
+			Recipes = { ModIDs.Recipes.HeavyWater, ModIDs.Recipes.CanduRod, ModIDs.Recipes.PrimarySteamGenerator },
+			Machines = { ModIDs.Machines.HeatExchangerCandu },
+			Reactors = { ModIDs.Machines.CanduReactorT1 },
+		});
 
-		// ------------------------------------------------------------------------
-		// Sits between vanilla "Nuclear reactor II" and "Fast breeder reactor": its own
-		// parent is Nuclear reactor II, and it's ALSO added as an extra prerequisite of
-		// the vanilla Fast breeder reactor node below via AddParent(...), so the chain
-		// becomes Nuclear reactor II -> DUPIC -> Fast breeder reactor.
-		ResearchNodeProto dupicRod = registrator.ResearchNodeProtoBuilder
-			.Start(
-				"DUPIC Fuel Reprocessing",
-				ModIDs.Research.DupicRod, costMonths: 280)
-			.Description("DUPIC (Direct Use of spent PWR fuel In CANDU) mechanically reprocesses vanilla " +
-				"Spent Fuel into new fuel rods without ever chemically separating out plutonium, " +
-				"using the existing Nuclear Reprocessing Plant. DUPIC Rods burn out faster than " +
-				"dedicated CANDU or MOX rods, but let CANDU II and CANDU III reactors run directly " +
-				"on reprocessed Spent Fuel. Burning a DUPIC Rod yields DUPIC Spent Fuel, which is " +
-				"too degraded for further OREOX recycling and instead feeds a Fast Breeder " +
-				"Reactor's breeding blanket.")
-			.SetGridPosition(new Vector2i(150, 31))
-			.AddParents(vanillaNuclearReactor2)
-			.AddProductIcon(ModIDs.Products.DupicRod)
-			.AddProductToUnlock(ModIDs.Products.DupicRod)
-			.AddProductToUnlock(ModIDs.Products.DupicSpentFuel)
-			.AddRecipeToUnlock(ModIDs.Recipes.DupicRodReprocessing)
-			.AddRecipeToUnlock(ModIDs.Recipes.DupicSpentFuelToBlanket)
-			.BuildAndAdd();
+		add(registrator, new ResearchSpec(ModIDs.Research.DupicRod, "DUPIC Fuel Reprocessing",
+				"DUPIC (Direct Use of spent PWR fuel In CANDU) mechanically reprocesses vanilla Spent " +
+				"Fuel into new fuel rods without ever chemically separating out plutonium, using the " +
+				"existing Nuclear Reprocessing Plant. DUPIC Rods burn out faster than dedicated CANDU or " +
+				"MOX rods, but let CANDU II and CANDU III reactors run directly on reprocessed Spent " +
+				"Fuel. Burning a DUPIC Rod yields DUPIC Spent Fuel, which is too degraded for further " +
+				"OREOX recycling and instead feeds a Fast Breeder Reactor's breeding blanket.") {
+			CostMonths = 280,
+			GridPosition = new Vector2i(150, 31),
+			Icon = ModIDs.Products.DupicRod,
+			Parents = { Ids.Research.NuclearReactor2 },
+			Products = { ModIDs.Products.DupicRod, ModIDs.Products.DupicSpentFuel },
+			Recipes = { ModIDs.Recipes.DupicRodReprocessing, ModIDs.Recipes.DupicSpentFuelToBlanket },
+		});
+		requireDupicForFastBreeder(registrator.PrototypesDb);
 
-		vanillaFastBreederReactor.AddParent(dupicRod);
-
-		// ------------------------------------------------------------------------
-		ResearchNodeProto fusionReactor = registrator.ResearchNodeProtoBuilder
-			.Start(
-				"Fusion Nuclear Reactor",
-				ModIDs.Research.FusionReactor, costMonths: 650)
-			.Description("Research into nuclear fusion reactors unlocks the production chain for tritium and " +
+		add(registrator, new ResearchSpec(ModIDs.Research.FusionReactor, "Fusion Nuclear Reactor",
+				"Research into nuclear fusion reactors unlocks the production chain for tritium and " +
 				"deuterium, which are used as fuel in nuclear fusion reactors. It also unlocks the " +
-				"production of helium, which is used as a coolant in nuclear fusion reactors.")
-			.SetGridPosition(new Vector2i(164, 50))
-			.AddParents(vanillaFastBreederReactor)
-			.AddProductIcon(ModIDs.Products.DtFuel)
-			.AddProductToUnlock(ModIDs.Products.Deuterium)
-			.AddProductToUnlock(ModIDs.Products.Tritium)
-			.AddProductToUnlock(ModIDs.Products.Helium)
-			.AddProductToUnlock(ModIDs.Products.HeliumHot)
-			.AddProductToUnlock(ModIDs.Products.DtFuel)
-			.AddRecipeToUnlock(ModIDs.Recipes.Deuterium)
-			.AddRecipeToUnlock(ModIDs.Recipes.Tritium)
-			.AddRecipeToUnlock(ModIDs.Recipes.DtFuel)
-			.AddRecipeToUnlock(ModIDs.Recipes.PrimarySteamGeneratorHelium)
-			.AddRecipeToUnlock(ModIDs.Recipes.HeliumDischargedT1)
-			.AddRecipeToUnlock(ModIDs.Recipes.HeliumDischargedT2)
-			.AddLayoutEntityToUnlock(ModIDs.Machines.FusionReactorT1)
-			.BuildAndAdd();
+				"production of helium, which is used as a coolant in nuclear fusion reactors.") {
+			CostMonths = 650,
+			GridPosition = new Vector2i(164, 50),
+			Icon = ModIDs.Products.DtFuel,
+			Parents = { Ids.Research.NuclearReactor3 },
+			Products = {
+				ModIDs.Products.Deuterium,
+				ModIDs.Products.Tritium,
+				ModIDs.Products.Helium,
+				ModIDs.Products.HeliumHot,
+				ModIDs.Products.DtFuel,
+			},
+			Recipes = {
+				ModIDs.Recipes.Deuterium,
+				ModIDs.Recipes.Tritium,
+				ModIDs.Recipes.DtFuel,
+				ModIDs.Recipes.PrimarySteamGeneratorHelium,
+				ModIDs.Recipes.HeliumDischargedT1,
+				ModIDs.Recipes.HeliumDischargedT2,
+			},
+			Reactors = { ModIDs.Machines.FusionReactorT1 },
+		});
 
-		// ------------------------------------------------------------------------
-		ResearchNodeProto canduReactor3 = registrator.ResearchNodeProtoBuilder
-			.Start(
-				"Nuclear Reactor CANDU III",
-				ModIDs.Research.CanduReactor3, costMonths: 750)
-			.Description("A further-refined CANDU reactor, more powerful than CANDU II. Its coolant comes " +
-				"out enriched with dissolved tritium, so this research also unlocks the Tritium " +
-				"Separator, needed to recover both tritium and reusable Super-Pressurized Heavy " +
-				"Water from it.")
-			.SetGridPosition(new Vector2i(172, 50))
-			.AddParents(fusionReactor)
-			.AddProductIcon(ModIDs.Products.HeavyWaterHighTritium)
-			.AddProductToUnlock(ModIDs.Products.HeavyWaterHighTritium)
-			.AddProductToUnlock(ModIDs.Products.HeavyWaterSp)
-			.AddRecipeToUnlock(ModIDs.Recipes.TritiumSeparation)
-			.AddRecipeToUnlock(ModIDs.Recipes.PrimarySteamGeneratorSp)
-			.AddMachineToUnlock(ModIDs.Machines.TritiumSeparator)
-			.AddLayoutEntityToUnlock(ModIDs.Machines.CanduReactorT3)
-			.BuildAndAdd();
+		add(registrator, new ResearchSpec(ModIDs.Research.CanduReactor3, "Nuclear Reactor CANDU III",
+				"A further-refined CANDU reactor, more powerful than CANDU II. Its coolant comes out " +
+				"enriched with dissolved tritium, so this research also unlocks the Tritium Separator, " +
+				"needed to recover both tritium and reusable Super-Pressurized Heavy Water from it.") {
+			CostMonths = 750,
+			GridPosition = new Vector2i(172, 50),
+			Icon = ModIDs.Products.HeavyWaterHighTritium,
+			Parents = { ModIDs.Research.FusionReactor },
+			Products = { ModIDs.Products.HeavyWaterHighTritium, ModIDs.Products.HeavyWaterSp },
+			Recipes = { ModIDs.Recipes.TritiumSeparation, ModIDs.Recipes.PrimarySteamGeneratorSp },
+			Machines = { ModIDs.Machines.TritiumSeparator },
+			Reactors = { ModIDs.Machines.CanduReactorT3 },
+		});
 
-		// ------------------------------------------------------------------------
-		// Display name only ("Industrial Plasma") differs from the internal id
-		// (Research_Plasma_Inceneritor) — renaming a node's copy never requires
-		// touching its id, since the id is invisible to the player and other nodes
-		// only ever reference it by the strongly-typed ModIDs constant.
-		ResearchNodeProto plasmaIncinerator = registrator.ResearchNodeProtoBuilder
-			.Start(
-				"Industrial Plasma",
-				ModIDs.Research.PlasmaIncinerator, costMonths: 800)
-			.Description("This research enables the extraction of plasma from the nuclear fusion reactor, and " +
+		// The ID keeps its first, misspelled name: IDs never change once released.
+		add(registrator, new ResearchSpec(ModIDs.Research.PlasmaIncinerator, "Industrial Plasma",
+				"This research enables the extraction of plasma from the nuclear fusion reactor, and " +
 				"through purification cycles, it produces plasma that can be used in non-nuclear " +
-				"industrial systems — from Incinerator II, which allows plasma to be used as fuel " +
-				"for burning waste, to sealed Plasma Modules for advanced medical equipment.")
-			.SetGridPosition(new Vector2i(178, 50))
-			.AddParents(fusionReactor)
-			.AddProductIcon(ModIDs.Products.Plasma)
-			.AddProductToUnlock(ModIDs.Products.PlasmaDirty)
-			.AddProductToUnlock(ModIDs.Products.PlasmaRefined)
-			.AddProductToUnlock(ModIDs.Products.Plasma)
-			.AddRecipeToUnlock(ModIDs.Recipes.RefinedPlasma)
-			.AddRecipeToUnlock(ModIDs.Recipes.Plasma)
-			.AddMachineToUnlock(ModIDs.Machines.IncinerationPlantT2)
-			.BuildAndAdd();
+				"industrial systems — from Incinerator II, which allows plasma to be used as fuel for " +
+				"burning waste, to sealed Plasma Modules for advanced medical equipment.") {
+			CostMonths = 800,
+			GridPosition = new Vector2i(178, 50),
+			Icon = ModIDs.Products.Plasma,
+			Parents = { ModIDs.Research.FusionReactor },
+			Products = { ModIDs.Products.PlasmaDirty, ModIDs.Products.PlasmaRefined, ModIDs.Products.Plasma },
+			Recipes = { ModIDs.Recipes.RefinedPlasma, ModIDs.Recipes.Plasma },
+			Machines = { ModIDs.Machines.IncinerationPlantT2 },
+		});
 
-		// ------------------------------------------------------------------------
-		// Parented directly to the vanilla Fast breeder reactor node, not to CANDU
-		// III/Fusion, since this is a pure-fission technology.
-		ResearchNodeProto isotopeSeparation = registrator.ResearchNodeProtoBuilder
-			.Start(
-				"Isotope Separation",
-				ModIDs.Research.IsotopeSeparation, costMonths: 550)
-			.Description("Separates fission platinum-group metals and sealed Cs-137/Sr-90 sources out of " +
-				"Fission Products, yielding stable, reusable Industrial Isotopes. Most of the " +
-				"processed material remains Depleted Fission Products, still requiring radioactive " +
-				"waste storage, but for somewhat less time than untreated Fission Products.")
-			.SetGridPosition(new Vector2i(185, 31))
-			.AddParents(vanillaFastBreederReactor)
-			.AddProductIcon(ModIDs.Products.IndustrialIsotopes)
-			.AddProductToUnlock(ModIDs.Products.IndustrialIsotopes)
-			.AddProductToUnlock(ModIDs.Products.DepletedFissionProducts)
-			.AddRecipeToUnlock(ModIDs.Recipes.IsotopeSeparation)
-			.BuildAndAdd();
+		// Needs only the Fast breeder reactor, not fusion: it is a fission technology.
+		add(registrator, new ResearchSpec(ModIDs.Research.IsotopeSeparation, "Isotope Separation",
+				"Separates fission platinum-group metals and sealed Cs-137/Sr-90 sources out of Fission " +
+				"Products, yielding stable, reusable Industrial Isotopes. Most of the processed material " +
+				"remains Depleted Fission Products, still requiring radioactive waste storage, but for " +
+				"somewhat less time than untreated Fission Products.") {
+			CostMonths = 550,
+			GridPosition = new Vector2i(185, 31),
+			Icon = ModIDs.Products.IndustrialIsotopes,
+			Parents = { Ids.Research.NuclearReactor3 },
+			Products = { ModIDs.Products.IndustrialIsotopes, ModIDs.Products.DepletedFissionProducts },
+			Recipes = { ModIDs.Recipes.IsotopeSeparation },
+		});
 
-		// Attaches RadioactiveWasteParam after registration: the vanilla Radioactive
-		// Waste Storage decays a product carrying this param into another product
-		// (here, into vanilla RetiredWaste) over the given number of years.
-		ProductProto depletedFissionProductsProto = protosDb.GetOrThrow<ProductProto>(ModIDs.Products.DepletedFissionProducts);
-		ProductProto retiredWaste = protosDb.GetOrThrow<ProductProto>(Ids.Products.RetiredWaste);
-		depletedFissionProductsProto.AddParam(new RadioactiveWasteParam(50, retiredWaste.Id));
+		add(registrator, new ResearchSpec(ModIDs.Research.MedicalSupplies4, "Medical Supplies IV",
+				"Combines Industrial Isotopes for nuclear medicine with Plasma Modules for advanced " +
+				"plasma-based medical equipment, unlocking Medical Supplies IV — the most advanced tier " +
+				"of healthcare, provided directly to Clinics.") {
+			CostMonths = 900,
+			GridPosition = new Vector2i(195, 40),
+			Icon = ModIDs.Products.MedicalSupplies4,
+			Parents = { ModIDs.Research.IsotopeSeparation, Ids.Research.MedicalSupplies3, ModIDs.Research.PlasmaIncinerator },
+			Products = { ModIDs.Products.MedicalSupplies4, ModIDs.Products.PlasmaModule },
+			Recipes = { ModIDs.Recipes.PlasmaModuleAssembly, ModIDs.Recipes.MedicalSupplies4Assembly },
+		});
 
-		// ------------------------------------------------------------------------
-		// Three parents, none redundant with another: Isotope Separation, vanilla
-		// "Medical supplies III", and Industrial Plasma.
-		ResearchNodeProto medicalSupplies4 = registrator.ResearchNodeProtoBuilder
-			.Start(
-				"Medical Supplies IV",
-				ModIDs.Research.MedicalSupplies4, costMonths: 900)
-			.Description("Combines Industrial Isotopes for nuclear medicine with Plasma Modules for advanced " +
-				"plasma-based medical equipment, unlocking Medical Supplies IV — the most advanced " +
-				"tier of healthcare, provided directly to Clinics.")
-			.SetGridPosition(new Vector2i(195, 40))
-			.AddParents(isotopeSeparation, vanillaMedicalSupplies3, plasmaIncinerator)
-			.AddProductIcon(ModIDs.Products.MedicalSupplies4)
-			.AddProductToUnlock(ModIDs.Products.MedicalSupplies4)
-			.AddProductToUnlock(ModIDs.Products.PlasmaModule)
-			.AddRecipeToUnlock(ModIDs.Recipes.PlasmaModuleAssembly)
-			.AddRecipeToUnlock(ModIDs.Recipes.MedicalSupplies4Assembly)
-			.BuildAndAdd();
+		// Cost and position make it come before vanilla Medical supplies II, which also follows
+		// Sugar cane: (124, 41) is between Sugar cane (116, 41) and Medical supplies II (132, 43).
+		add(registrator, new ResearchSpec(ModIDs.Research.OrganicPesticide, "Organic Pesticides",
+				"Organic pesticides are pest control products derived from natural ingredients of " +
+				"botanical, microbial, or mineral origin. Although they are chemical compounds, they are " +
+				"derived from natural sources and tend to break down more quickly in the environment " +
+				"than synthetic pesticides, making them generally less persistent and less harmful to " +
+				"ecosystems and human health.") {
+			CostMonths = 60,
+			GridPosition = new Vector2i(124, 41),
+			Icon = ModIDs.External.Pesticide,
+			Parents = { Ids.Research.SugarCane, ModIDs.External.AdvancedFarming },
+			Products = { ModIDs.External.Pesticide },
+			Recipes = { ModIDs.Recipes.OrganicPesticide, ModIDs.Recipes.Bioethanol },
+		});
+	}
 
-		// MedicalSuppliesParam is what makes the vanilla Clinic accept a product as
-		// healthcare input at all: HospitalProto scans every registered ProductProto for
-		// this param at init, so no changes to the Clinic itself are needed. Values here
-		// extend vanilla's own linear tier I->III progression by one more step.
-		ProductProto medicalSupplies4Proto = protosDb.GetOrThrow<ProductProto>(ModIDs.Products.MedicalSupplies4);
-		medicalSupplies4Proto.AddParam(new MedicalSuppliesParam(1.25.Upoints(), 30.Percent(), 1.9.Percent()));
+	/// <summary>
+	/// DUPIC sits between two vanilla nodes: Nuclear reactor II, then DUPIC, then Fast breeder reactor.
+	/// </summary>
+	private static void requireDupicForFastBreeder(ProtosDb db) {
+		if (db.TryFind(Ids.Research.NuclearReactor3, "DUPIC as a requirement of the Fast breeder reactor", out ResearchNodeProto fastBreeder)) {
+			fastBreeder.AddParent(db.GetOrThrow<ResearchNodeProto>(ModIDs.Research.DupicRod));
+		}
+	}
 
-		// ------------------------------------------------------------------------
-		// Two parents from two different mods: vanilla "Sugar Cane" and RecipesPP's
-		// "Advanced Farming" (an external mod dependency, not this mod's own node).
-		// Unlocks both of this mod's Sugar-Cane-adjacent recipes (Organic Pesticide and
-		// Bioethanol).
-		//
-		// Vanilla "Medical supplies II" is itself parented to Sugar Cane (cost 96 each),
-		// making this node a sibling rather than an ancestor of it in the dependency
-		// graph; cost (60) and grid position (between Sugar Cane at (116,41) and Medical
-		// supplies II at (132,43)) are what make it unlock first in practice.
-		registrator.ResearchNodeProtoBuilder
-			.Start(
-				"Organic Pesticides",
-				ModIDs.Research.OrganicPesticide, costMonths: 60)
-			.Description("Organic pesticides are pest control products derived from natural ingredients of " +
-				"botanical, microbial, or mineral origin. Although they are chemical compounds, " +
-				"they are derived from natural sources and tend to break down more quickly in the " +
-				"environment than synthetic pesticides, making them generally less persistent and " +
-				"less harmful to ecosystems and human health.")
-			.SetGridPosition(new Vector2i(124, 41))
-			.AddParents(vanillaSugarCane, recipesPlusPlusAdvancedFarming)
-			.AddProductIcon(vanillaPesticideId)
-			.AddProductToUnlock(vanillaPesticideId)
-			.AddRecipeToUnlock(ModIDs.Recipes.OrganicPesticide)
-			.AddRecipeToUnlock(ModIDs.Recipes.Bioethanol)
-			.BuildAndAdd();
+	private static void add(ProtoRegistrator registrator, ResearchSpec spec) {
+		ProtosDb db = registrator.PrototypesDb;
+		string feature = $"a requirement of research {spec.Id.Value}";
+		ResearchNodeProtoBuilder.State node = registrator.ResearchNodeProtoBuilder
+			.Start(spec.Name, spec.Id, spec.CostMonths)
+			.Description(spec.Description)
+			.SetGridPosition(spec.GridPosition);
+
+		foreach (ResearchNodeProto.ID parentId in spec.Parents) {
+			if (db.TryFind(parentId, feature, out ResearchNodeProto parent)) {
+				node.AddParents(parent);
+			}
+		}
+		// What is missing below was already reported in the log when it was skipped.
+		if (db.Exists<ProductProto>(spec.Icon)) {
+			node.AddProductIcon(spec.Icon);
+		}
+		foreach (ProductProto.ID product in spec.Products.Where(id => db.Exists<ProductProto>(id))) {
+			node.AddProductToUnlock(product);
+		}
+		foreach (RecipeProto.ID recipe in spec.Recipes.Where(id => db.Exists<RecipeProto>(id))) {
+			node.AddRecipeToUnlock(recipe);
+		}
+		foreach (MachineProto.ID machine in spec.Machines.Where(id => db.Exists<MachineProto>(id))) {
+			node.AddMachineToUnlock(machine);
+		}
+		foreach (StaticEntityProto.ID reactor in spec.Reactors.Where(id => db.Exists<LayoutEntityProto>(id))) {
+			node.AddLayoutEntityToUnlock(reactor);
+		}
+		node.BuildAndAdd();
 	}
 }

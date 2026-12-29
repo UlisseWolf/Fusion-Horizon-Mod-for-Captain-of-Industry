@@ -18,8 +18,7 @@ public static partial class ModIDs {
 
 		// StaticEntityProto.ID: nuclear reactors use NuclearReactorProto, which derives from
 		// StaticEntityProto rather than MachineProto, so they need this separate ID type and
-		// their own registration path (see RegisterCanduReactors/RegisterFusionReactor in
-		// MachineData.cs) instead of MachineProtoBuilder.
+		// their own registration path (see ReactorData.cs) instead of MachineProtoBuilder.
 		public static readonly ReactorID CanduReactorT1   = new("Candu_Reactor_T1_build");
 		public static readonly ReactorID CanduReactorT2   = new("Candu_Reactor_T2_Build");
 		public static readonly ReactorID CanduReactorT3   = new("Candu_Reactor_T3_build");
