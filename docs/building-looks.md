@@ -22,12 +22,12 @@ builds it without the hook. On CANDU I the band around the reactor pool has the 
 CANDU II that band is orange and stays so.
 
 Each painted texture is 2048 × 2048, uncompressed with mipmaps: about 22 MB of video memory per
-reactor type, only when at least one is built. The repainting itself took about 80 ms on a desktop
-.NET runtime; it happens once per type and game session.
+reactor type, only when at least one is built. The repainting itself took about 80 ms on .NET 8,
+outside the game (not measured in game); it happens once per type and game session.
 
 ### Values
 
-Measured on the files of game 0.8.9 (asset bundles `nuclearreactort1_62d4`,
+Measured on the files of game 0.8.9, except where noted (asset bundles `nuclearreactort1_62d4`,
 `nuclearreactort2_453c`, `layoutentity_848f`).
 
 | Picture | Hue | Saturation: none, full | Median saturation, brightness |
@@ -35,7 +35,11 @@ Measured on the files of game 0.8.9 (asset bundles `nuclearreactort1_62d4`,
 | CANDU I walls | 200° to 225° | 0.08, 0.16 | 0.26, 0.61 |
 | CANDU II walls | 23° to 40° (the pool's orange is 16° to 20°) | 0.16, 0.21 | 0.273, 0.647 |
 | CANDU I icon | 200° to 226° | 0.10, 0.18 | 0.255, 0.68 |
-| CANDU II icon | 22° to 42° | 0.13, 0.20 | 0.30, 0.70 |
+| CANDU II icon | 22° to 42° | 0.13, 0.20 | 0.30, 0.70 (note) |
+
+Note: the brightness is not a median. It lies between the band around the dome, in shade (0.64), and
+the lit band of the building behind it (0.73); the median of all the paint is 0.63. The result was
+chosen by eye.
 
 In the icons, the glass dome (and on CANDU I the bluish pipes on the left) has the colour of the
 paint, so those areas are left out by position.
@@ -83,7 +87,7 @@ still again, a different value in that line points to the cause.
 |---|---|---|
 | `IEntityMbInitializer.InitIfNeeded`, called by `MbBasedEntitiesRenderer.AddEntityOnSync` | painting a new model | verified in game |
 | `StaticEntityMb.EnsureBlueprintMaterial`, `EnsureDefaultMaterial` | keep and restore the paint during construction | probable: read from the IL; the test in game was reported OK as a whole |
-| `AssetsDb.SetRuntimeOverride`, `TryGetRuntimeOverride`, `TryGetSharedAsset` | icons | verified in game |
+| `AssetsDb.SetRuntimeOverride`, `TryGetRuntimeOverride`, `TryGetSharedAsset` | icons | verified in game for the first session; probable for the next ones without a restart |
 | `customIconPath` of `NuclearReactorProto.Gfx`, `SetCustomIconPath` of the machine builder | icon paths | verified in game |
 
 Geology & Reservoir Engineering 2.0.0 uses the same members (except the reactor's `Gfx`) and was

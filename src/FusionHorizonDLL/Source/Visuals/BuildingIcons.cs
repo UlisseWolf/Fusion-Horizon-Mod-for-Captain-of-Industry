@@ -15,12 +15,12 @@ namespace FusionHorizon.Visuals;
 ///
 /// <c>AssetsDb.SetRuntimeOverride(path, asset)</c> registers a picture under the path the prototype
 /// gives (<see cref="BuildingIconPaths.Repainted"/>). The interface builds its icons with
-/// <c>GetSharedSprite</c>, which looks there first, so this must run before the interface exists: the
-/// mod's <c>Initialize</c> does. The game keeps these pictures between sessions. No Harmony patch and
-/// no reflection.
+/// <c>GetSharedSprite</c>, which keeps the first sprite it makes for a path, so this must run before the
+/// interface exists: the mod's <c>Initialize</c> does. The game keeps these pictures between sessions,
+/// so they are made once. No Harmony patch and no reflection.
 ///
-/// Confidence: verified (tested in game by the maintainer, game 0.8.9). Same calls as Geology &amp;
-/// Reservoir Engineering 2.0.0.
+/// Confidence: verified for the icons of the first session (tested in game by the maintainer, game
+/// 0.8.9); probable for keeping them in the next ones (IL of Mafi.Unity 0.8.9).
 /// </summary>
 internal static class BuildingIcons {
 
@@ -37,14 +37,16 @@ internal static class BuildingIcons {
 
 	private static void registerOne(AssetsDb assetsDb, StaticEntityProto.ID id, ReactorLooks.Look look) {
 		string path = BuildingIconPaths.Repainted(id);
-		if (assetsDb.TryGetRuntimeOverride(path, out UnityEngine.Object existing) && existing != null) {
-			return;
-		}
-
 		string vanillaPath = BuildingIconPaths.Vanilla(look.VanillaBuilding);
 		if (!assetsDb.TryGetSharedAsset(vanillaPath, out Texture2D vanilla, suppressErrors: true, doNotCache: false)
 				|| vanilla == null) {
 			Log.Warning($"{FusionHorizonMod.LOG_PREFIX} {id}: icon {vanillaPath} not found; the menu will show a placeholder.");
+			return;
+		}
+
+		// Made in an earlier session. The vanilla icon there means that repainting failed: try again.
+		if (assetsDb.TryGetRuntimeOverride(path, out UnityEngine.Object existing)
+				&& existing != null && existing != vanilla) {
 			return;
 		}
 

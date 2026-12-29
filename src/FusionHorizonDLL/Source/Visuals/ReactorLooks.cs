@@ -59,6 +59,7 @@ internal static class ReactorLooks {
 			wallPaint: new PaintProfile(
 				hueMin: 23, hueMax: 40, saturationMin: 0.16, saturationFull: 0.21,
 				medianSaturation: 0.273, medianValue: 0.647),
+			// Brightness between the band in shade (0.64) and the lit one (0.73).
 			iconPaint: new PaintProfile(
 				hueMin: 22, hueMax: 42, saturationMin: 0.13, saturationFull: 0.20,
 				medianSaturation: 0.30, medianValue: 0.70, ICON_DOME)),

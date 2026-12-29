@@ -80,7 +80,8 @@ public sealed class FusionHorizonMod : IMod {
 		}
 	}
 
-	// Out of line, so that a rendering type missing from a newer game fails inside tryVisuals.
+	// Out of line, so that a rendering member missing from a newer game fails inside tryVisuals. This does
+	// not cover IEntityMbInitializer: without it the game cannot read the mod's types at all.
 
 	[MethodImpl(MethodImplOptions.NoInlining)]
 	private static void registerPainter(DependencyResolverBuilder depBuilder) =>

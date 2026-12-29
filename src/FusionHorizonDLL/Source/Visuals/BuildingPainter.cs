@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using Mafi;
 using Mafi.Core.Entities;
 using Mafi.Core.Prototypes;
@@ -26,9 +27,9 @@ namespace FusionHorizon.Visuals;
 /// The first time it sees each type it also logs the state of the model's two Animators
 /// (<see cref="describeAnimators"/>).
 ///
-/// Confidence: verified (tested in game by the maintainer, game 0.8.9). Call order read from the IL of
-/// Mafi.Unity 0.8.9, materials and textures from the game's asset bundles; Geology &amp; Reservoir
-/// Engineering 2.0.0 uses the same hook.
+/// Confidence: verified for the painting of new buildings (tested in game by the maintainer, game
+/// 0.8.9); probable for the paint after construction and after an upgrade (IL of Mafi.Unity 0.8.9).
+/// Geology &amp; Reservoir Engineering 2.0.0 uses the same hook.
 /// </summary>
 public sealed class BuildingPainter : IEntityMbInitializer, IDisposable {
 
@@ -42,7 +43,24 @@ public sealed class BuildingPainter : IEntityMbInitializer, IDisposable {
 	/// <summary>The painted walls of each reactor type; null when they could not be made.</summary>
 	private readonly Dictionary<Proto.ID, Material?> m_walls = new();
 
+	/// <summary>Set by a failure, which would come back for every building.</summary>
+	private bool m_isTurnedOff;
+
 	public void InitIfNeeded(EntityMb entityMb) {
+		if (m_isTurnedOff) {
+			return;
+		}
+		try {
+			paintIfOurs(entityMb);
+		} catch (Exception e) {
+			m_isTurnedOff = true;
+			Log.Warning($"{FusionHorizonMod.LOG_PREFIX} Reactor colours turned off for this session: {e.GetType().Name}: {e.Message}");
+		}
+	}
+
+	/// <summary>Out of line, so that a member missing from a newer game fails inside the try above.</summary>
+	[MethodImpl(MethodImplOptions.NoInlining)]
+	private void paintIfOurs(EntityMb entityMb) {
 		// The game also passes empty models, with no entity, for buildings whose model failed.
 		if (entityMb.Entity is not IEntity entity
 				|| !ReactorLooks.All.TryGetValue(entity.Prototype.Id, out ReactorLooks.Look look)) {
@@ -50,19 +68,13 @@ public sealed class BuildingPainter : IEntityMbInitializer, IDisposable {
 		}
 
 		Proto.ID id = entity.Prototype.Id;
-		try {
-			if (!m_walls.TryGetValue(id, out Material? walls)) {
-				m_walls[id] = null;  // Not tried again if making it fails.
-				Log.Info($"{FusionHorizonMod.LOG_PREFIX} {id}: model {entityMb.GetType().Name}, {describeAnimators(entityMb)}");
-				walls = createWalls(id, look, entityMb);
-				m_walls[id] = walls;
-			}
-			if (walls != null) {
-				replaceWalls(entityMb, walls);
-			}
-		} catch (Exception e) {
-			m_walls[id] = null;
-			Log.Warning($"{FusionHorizonMod.LOG_PREFIX} {id}: painting failed, it keeps the vanilla colours: {e.GetType().Name}: {e.Message}");
+		if (!m_walls.TryGetValue(id, out Material? walls)) {
+			Log.Info($"{FusionHorizonMod.LOG_PREFIX} {id}: model {entityMb.GetType().Name}, {describeAnimators(entityMb)}");
+			walls = createWalls(id, look, entityMb);
+			m_walls[id] = walls;
+		}
+		if (walls != null) {
+			replaceWalls(entityMb, walls);
 		}
 	}
 
@@ -82,14 +94,12 @@ public sealed class BuildingPainter : IEntityMbInitializer, IDisposable {
 			Log.Warning($"{FusionHorizonMod.LOG_PREFIX} {id}: no material with texture {ReactorLooks.WALLS_TEXTURE}. It keeps the vanilla colours.");
 			return null;
 		}
-		return new Material(vanilla) {
-			name = $"{vanilla.name} ({id})",
-			mainTexture = TextureRepainter.Repaint(
-				vanilla.mainTexture, look.WallPaint, look.Color, $"{ReactorLooks.WALLS_TEXTURE} ({id})"),
-		};
+		// The texture first: if it fails, there is no material left behind.
+		Texture2D painted = TextureRepainter.Repaint(
+			vanilla.mainTexture, look.WallPaint, look.Color, $"{ReactorLooks.WALLS_TEXTURE} ({id})");
+		return new Material(vanilla) { name = $"{vanilla.name} ({id})", mainTexture = painted };
 	}
 
-	/// <summary>A model that the game reuses already has the painted walls, and is left as it is.</summary>
 	private static void replaceWalls(EntityMb model, Material walls) {
 		foreach (Renderer renderer in renderersOf(model)) {
 			Material[] materials = renderer.sharedMaterials;
